@@ -1,0 +1,1983 @@
+{
+  "home": {
+    "projects": [
+      {
+        "slug": "remyshoots",
+        "title": "RemyShoots",
+        "discipline": "Web Design • Development",
+        "description": "Built to get the work seen, and recognised with four CSSDA awards",
+        "video": null,
+        "year": 2026,
+        "cover": {
+          "kind": "image",
+          "src": "/media/images/4c0acd2ec6b31df2b4e33975b9aa53b0b7cdcdb7-1125x2000.webp",
+          "width": 1125,
+          "height": 2000,
+          "alt": "RemyShoots studio portrait"
+        },
+        "sleeve": {
+          "kind": "image",
+          "src": "/media/images/0d2f7998cf79c6182a9aaa65c399492e7c370faa-762x1150.webp",
+          "width": 762,
+          "height": 1150,
+          "alt": "RemyShoots VHS cover"
+        }
+      },
+      {
+        "slug": "depthfirst",
+        "title": "DepthFirst",
+        "discipline": "Web Design • Web App",
+        "description": "Leading all design from pre‑seed to a $500m valuation",
+        "video": null,
+        "year": 2025,
+        "cover": {
+          "kind": "image",
+          "src": "/media/images/1e785abc6ea263ada196e99147894f934cb711d3-1400x1050.webp",
+          "width": 1400,
+          "height": 1050,
+          "alt": "DepthFirst dashboard on a tablet"
+        },
+        "sleeve": {
+          "kind": "image",
+          "src": "/media/images/0b6a9d47b94e751d049df2b3f31706402e30836b-762x1150.webp",
+          "width": 762,
+          "height": 1150,
+          "alt": "DepthFirst VHS cover"
+        }
+      },
+      {
+        "slug": "makereign-academy",
+        "title": "MakeReign Academy",
+        "discipline": "Web Design • Webflow Development",
+        "description": "A 3D Web Experience Meets Talent Acquisition at MakeReign",
+        "video": null,
+        "year": 2023,
+        "cover": {
+          "kind": "image",
+          "src": "/media/images/6fa2e1578133dc3030a9886a9b2cb1030bac889d-1400x1050.webp",
+          "width": 1400,
+          "height": 1050,
+          "alt": "MakeReign Academy on an iMac"
+        },
+        "sleeve": {
+          "kind": "image",
+          "src": "/media/images/2c6d662d3a03cc811f4c4181f3752181cb1cdb05-762x1150.webp",
+          "width": 762,
+          "height": 1150,
+          "alt": "MakeReign Academy VHS cover"
+        }
+      },
+      {
+        "slug": "refresh",
+        "title": "Refresh",
+        "discipline": "Web Design",
+        "description": "Boosting Online Presence with a Bold Interactive One-Pager",
+        "video": null,
+        "year": 2024,
+        "cover": {
+          "kind": "image",
+          "src": "/media/images/c046e096af46999ebe9b194cc03ac4a32ebfb4bf-1400x797.webp",
+          "width": 1400,
+          "height": 797,
+          "alt": "Refresh on an iMac"
+        },
+        "sleeve": {
+          "kind": "image",
+          "src": "/media/images/ac9e00d6e5087d500bf2219e149e167bd56ecd75-762x1150.webp",
+          "width": 762,
+          "height": 1150,
+          "alt": "Refresh VHS cover"
+        }
+      },
+      {
+        "slug": "scza",
+        "title": "SCZA",
+        "discipline": "Web Design • Development",
+        "description": "An online home for South Africa's fastest-growing startup community.",
+        "video": null,
+        "year": 2023,
+        "cover": {
+          "kind": "image",
+          "src": "/media/images/ce75b5811b26d436eed2c6161b020cce000011a0-1400x968.webp",
+          "width": 1400,
+          "height": 968,
+          "alt": "SCZA website"
+        },
+        "sleeve": {
+          "kind": "image",
+          "src": "/media/images/de69761688b9f069680c2424a56b4048d88e613b-762x1150.webp",
+          "width": 762,
+          "height": 1150,
+          "alt": "Startup Club ZA VHS cover"
+        }
+      },
+      {
+        "slug": "rumor",
+        "title": "Rumor",
+        "discipline": "UI/UX Design",
+        "description": "Event infrastructure powering 1,000+ of the most exclusive events",
+        "video": null,
+        "year": 2026,
+        "cover": {
+          "kind": "image",
+          "src": "/media/images/870f69c287b0a37cd745368ccbaa5f40efd14203-1400x1333.webp",
+          "width": 1400,
+          "height": 1333,
+          "alt": "Rumor mobile app"
+        },
+        "sleeve": {
+          "kind": "image",
+          "src": "/media/images/da5428375cc9fd88bf102e806c3339ce75d3ece5-762x1150.webp",
+          "width": 762,
+          "height": 1150,
+          "alt": "Rumor VHS cover"
+        }
+      },
+      {
+        "slug": "pollen",
+        "title": "Pollen",
+        "discipline": "Brand • UI/UX Design",
+        "description": "An agentic platform turning your top customers into social proof",
+        "video": null,
+        "year": 2025,
+        "cover": {
+          "kind": "image",
+          "src": "/media/images/3a760b07c60fb1bd91bb6f2c801f50f7876f6b47-750x1119.webp",
+          "width": 750,
+          "height": 1119,
+          "alt": "Daisies, blurred against a blue sky"
+        },
+        "sleeve": {
+          "kind": "image",
+          "src": "/media/images/5d872c051b87858247858e962bc7fad82874f136-762x1150.webp",
+          "width": 762,
+          "height": 1150,
+          "alt": "Pollen VHS cover"
+        }
+      }
+    ]
+  },
+  "profile": {
+    "about": {
+      "intro": "A multi-disciplinary designer and Awwwards Juror with over 7 years of experience crafting digital products for agencies, studios and startups.",
+      "engagements": [
+        "Spotify",
+        "Peugeot",
+        "Mini",
+        "Honda",
+        "Standard Bank",
+        "Woolworths"
+      ],
+      "achievements": [
+        "Awwwards Jury",
+        "CSSDA Website of the Day",
+        "Awwwards Nominee",
+        "Awwwards Honorable Mention",
+        "CSSDA Special Kudos",
+        "CSSDA Best UI Design x2",
+        "CSSDA Best Innovation x2",
+        "CSSDA Best UX Design x2",
+        "$80M client series B",
+        "$3M client Investment"
+      ],
+      "socials": [
+        {
+          "label": "LinkedIn",
+          "href": "https://www.linkedin.com/in/thapelo-marumo-3a1a23165/"
+        },
+        {
+          "label": "Email",
+          "href": "mailto:hello@arcmarumo.com"
+        },
+        {
+          "label": "Awwwards",
+          "href": "https://www.awwwards.com/Arc_Marumo/"
+        },
+        {
+          "label": "Dribbble",
+          "href": "https://dribbble.com/_thapelomarumo"
+        }
+      ],
+      "history": [
+        {
+          "label": "Parallel Studio",
+          "years": "2024–Present"
+        },
+        {
+          "label": "Refresh",
+          "years": "2023–2024"
+        },
+        {
+          "label": "MakeReign",
+          "years": "2020–2023"
+        },
+        {
+          "label": "Freelancing",
+          "years": "2018–Present"
+        }
+      ],
+      "currently": [
+        "Parallel Studio"
+      ],
+      "date": "03/08/1997",
+      "availability": "Available for new opportunities",
+      "portrait": {
+        "src": "/about/portrait.webp",
+        "alt": "Arc"
+      }
+    }
+  },
+  "newsWatch": {
+    "pictures": [
+      {
+        "src": "/media/images/809e961846d4e400d0b9087fb51ae397bbe61639-1068x646.webp",
+        "width": 1068,
+        "height": 646,
+        "slug": "remyshoots",
+        "title": "RemyShoots"
+      },
+      {
+        "src": "/media/images/5142c5e3b890e92f3c7aa5e8ded1c4aaa399867b-3200x2400.webp",
+        "width": 3200,
+        "height": 2400,
+        "slug": "remyshoots",
+        "title": "RemyShoots"
+      },
+      {
+        "src": "/media/images/899e617ac69995095d630f7c6463f13109705ea7-3200x2400.webp",
+        "width": 3200,
+        "height": 2400,
+        "slug": "remyshoots",
+        "title": "RemyShoots"
+      },
+      {
+        "src": "/media/images/d355235cfc574d4f50faff4197625112d6f2f384-3200x2400.webp",
+        "width": 3200,
+        "height": 2400,
+        "slug": "remyshoots",
+        "title": "RemyShoots"
+      },
+      {
+        "src": "/media/images/71f28582a657e1b30e2d7a274e262f8fa61e49c3-1600x1200.png",
+        "width": 1600,
+        "height": 1200,
+        "slug": "remyshoots",
+        "title": "RemyShoots"
+      },
+      {
+        "src": "/media/images/86d2b79bbb431701da8e2e875acdd98c89f67e51-3200x2400.webp",
+        "width": 3200,
+        "height": 2400,
+        "slug": "remyshoots",
+        "title": "RemyShoots"
+      },
+      {
+        "src": "/media/images/ac1a6cc4ecff56660b03a1d19bf5ad4774facf17-3200x2400.webp",
+        "width": 3200,
+        "height": 2400,
+        "slug": "remyshoots",
+        "title": "RemyShoots"
+      },
+      {
+        "src": "/media/images/3b67599d89bf4a7fa3e818275715488b66635717-1600x1200.png",
+        "width": 1600,
+        "height": 1200,
+        "slug": "remyshoots",
+        "title": "RemyShoots"
+      },
+      {
+        "src": "/media/images/485f088a354ae9405e22e1bb3bd38023bf4dc0a0-3200x2400.webp",
+        "width": 3200,
+        "height": 2400,
+        "slug": "remyshoots",
+        "title": "RemyShoots"
+      },
+      {
+        "src": "/media/images/0516886a42fdd73d8f3cb75c11cbcf4902fdac76-1920x1076.webp",
+        "width": 1920,
+        "height": 1076,
+        "slug": "depthfirst",
+        "title": "DepthFirst"
+      },
+      {
+        "src": "/media/images/c3440af28fe01eed31f8fd117e67994a0b365c38-1400x935.webp",
+        "width": 1400,
+        "height": 935,
+        "slug": "depthfirst",
+        "title": "DepthFirst"
+      },
+      {
+        "src": "/media/images/744df0ed421dc4776d801176d2e3db61d4994465-954x908.webp",
+        "width": 954,
+        "height": 908,
+        "slug": "depthfirst",
+        "title": "DepthFirst"
+      },
+      {
+        "src": "/media/images/24b01c292ec95f0adc9ce21abe3bd35804ecece3-954x908.webp",
+        "width": 954,
+        "height": 908,
+        "slug": "depthfirst",
+        "title": "DepthFirst"
+      },
+      {
+        "src": "/media/images/1e785abc6ea263ada196e99147894f934cb711d3-1400x1050.webp",
+        "width": 1400,
+        "height": 1050,
+        "slug": "depthfirst",
+        "title": "DepthFirst"
+      },
+      {
+        "src": "/media/images/c6920fe46d05065a5bec52b698091a75a1d1ee9d-954x908.webp",
+        "width": 954,
+        "height": 908,
+        "slug": "depthfirst",
+        "title": "DepthFirst"
+      },
+      {
+        "src": "/media/images/f7a79b6043008eaab5e004c9d7a68d1110d7be3a-954x908.webp",
+        "width": 954,
+        "height": 908,
+        "slug": "depthfirst",
+        "title": "DepthFirst"
+      },
+      {
+        "src": "/media/images/b5e13f2444ac239c00fba9fee8330b9af9bdaf86-1935x1054.webp",
+        "width": 1935,
+        "height": 1054,
+        "slug": "depthfirst",
+        "title": "DepthFirst"
+      },
+      {
+        "src": "/media/images/49db76e9315b30f64a81930671ff2cd335ac6929-954x908.webp",
+        "width": 954,
+        "height": 908,
+        "slug": "depthfirst",
+        "title": "DepthFirst"
+      },
+      {
+        "src": "/media/images/c68af2acf9ee736fa93e2d83d796270deb62d83e-954x908.webp",
+        "width": 954,
+        "height": 908,
+        "slug": "depthfirst",
+        "title": "DepthFirst"
+      },
+      {
+        "src": "/media/images/c085a4042c414401968a29d5bd7c523a0bfc6087-1920x1076.webp",
+        "width": 1920,
+        "height": 1076,
+        "slug": "makereign-academy",
+        "title": "MakeReign Academy"
+      },
+      {
+        "src": "/media/images/09a396b556552a5e610ac3f65d8916dae12f77aa-1280x716.webp",
+        "width": 1280,
+        "height": 716,
+        "slug": "makereign-academy",
+        "title": "MakeReign Academy"
+      },
+      {
+        "src": "/media/images/6fa2e1578133dc3030a9886a9b2cb1030bac889d-1400x1050.webp",
+        "width": 1400,
+        "height": 1050,
+        "slug": "makereign-academy",
+        "title": "MakeReign Academy"
+      },
+      {
+        "src": "/media/images/77d14a9e7a4a85bd1132ea1581b99b488a40f86a-1280x716.webp",
+        "width": 1280,
+        "height": 716,
+        "slug": "makereign-academy",
+        "title": "MakeReign Academy"
+      },
+      {
+        "src": "/media/images/9c5f19f2d417b067f32f7a3a3a991ced1a62f49c-1280x716.webp",
+        "width": 1280,
+        "height": 716,
+        "slug": "makereign-academy",
+        "title": "MakeReign Academy"
+      },
+      {
+        "src": "/media/images/7e0575bece2d06ad33891da21480f89949f9fccc-2784x2088.png",
+        "width": 2784,
+        "height": 2088,
+        "slug": "makereign-academy",
+        "title": "MakeReign Academy"
+      },
+      {
+        "src": "/media/images/f23d79f648f068aee673cb4037452c2847823a16-1280x716.webp",
+        "width": 1280,
+        "height": 716,
+        "slug": "makereign-academy",
+        "title": "MakeReign Academy"
+      },
+      {
+        "src": "/media/images/c046e096af46999ebe9b194cc03ac4a32ebfb4bf-1400x797.webp",
+        "width": 1400,
+        "height": 797,
+        "slug": "refresh",
+        "title": "Refresh"
+      },
+      {
+        "src": "/media/images/83f1180066731c69da6451a9d77f7fbd397560fc-1280x716.webp",
+        "width": 1280,
+        "height": 716,
+        "slug": "refresh",
+        "title": "Refresh"
+      },
+      {
+        "src": "/media/images/85cbf52e8239f0fbd1629edd5b650a6da4426d76-1280x716.webp",
+        "width": 1280,
+        "height": 716,
+        "slug": "refresh",
+        "title": "Refresh"
+      },
+      {
+        "src": "/media/images/7cc61d03b2ff5c521a77466ca764a099bbdc577e-1280x716.webp",
+        "width": 1280,
+        "height": 716,
+        "slug": "refresh",
+        "title": "Refresh"
+      },
+      {
+        "src": "/media/images/ce75b5811b26d436eed2c6161b020cce000011a0-1400x968.webp",
+        "width": 1400,
+        "height": 968,
+        "slug": "scza",
+        "title": "SCZA"
+      },
+      {
+        "src": "/media/images/2eb9ab459fae58cd1e02fcdcad647cacd39e170f-1280x716.webp",
+        "width": 1280,
+        "height": 716,
+        "slug": "scza",
+        "title": "SCZA"
+      },
+      {
+        "src": "/media/images/24063cc1a424554702456e21ca5e67c715118aa6-1392x929.png",
+        "width": 1392,
+        "height": 929,
+        "slug": "scza",
+        "title": "SCZA"
+      },
+      {
+        "src": "/media/images/a5ca57ff2e08adca944afb34a025c9b199cbe7e0-1280x716.webp",
+        "width": 1280,
+        "height": 716,
+        "slug": "scza",
+        "title": "SCZA"
+      },
+      {
+        "src": "/media/images/2926d0395e89a7ecd02a32a5dbbd027a50377425-1392x893.png",
+        "width": 1392,
+        "height": 893,
+        "slug": "scza",
+        "title": "SCZA"
+      },
+      {
+        "src": "/media/images/6899e47dd42c4d7c22d68e454d04fdae08a1ad30-1280x716.webp",
+        "width": 1280,
+        "height": 716,
+        "slug": "scza",
+        "title": "SCZA"
+      },
+      {
+        "src": "/media/images/b7c86f463d94396cb324f7da9b2948b487a10d76-1280x716.webp",
+        "width": 1280,
+        "height": 716,
+        "slug": "scza",
+        "title": "SCZA"
+      },
+      {
+        "src": "/media/images/31f36aa06d3bcec22712342935da5623b1062b77-1935x1054.png",
+        "width": 1935,
+        "height": 1054,
+        "slug": "rumor",
+        "title": "Rumor"
+      },
+      {
+        "src": "/media/images/2d1e16a3ca01bfa9e7daff11ced5f9a54d5f98c8-990x942.png",
+        "width": 990,
+        "height": 942,
+        "slug": "rumor",
+        "title": "Rumor"
+      },
+      {
+        "src": "/media/images/47b0f7156e27084f889536f6292f482d05a76987-954x908.png",
+        "width": 954,
+        "height": 908,
+        "slug": "rumor",
+        "title": "Rumor"
+      },
+      {
+        "src": "/media/images/85f96431bf922edd95295dc94d19e374966a1c8d-1935x1054.png",
+        "width": 1935,
+        "height": 1054,
+        "slug": "rumor",
+        "title": "Rumor"
+      },
+      {
+        "src": "/media/images/78575112592cbaf38940f2bc18262eb4189b9e31-954x908.png",
+        "width": 954,
+        "height": 908,
+        "slug": "rumor",
+        "title": "Rumor"
+      },
+      {
+        "src": "/media/images/0fbaea96e014499bfae093b45da6ee60dffb1dc6-954x908.png",
+        "width": 954,
+        "height": 908,
+        "slug": "rumor",
+        "title": "Rumor"
+      },
+      {
+        "src": "/media/images/a20844a2667cebcc6195c140dc879d022bcab897-3534x1924.png",
+        "width": 3534,
+        "height": 1924,
+        "slug": "rumor",
+        "title": "Rumor"
+      },
+      {
+        "src": "/media/images/ce611fdb0d62041d84fd44a44cebf49c746a569e-1935x1054.png",
+        "width": 1935,
+        "height": 1054,
+        "slug": "rumor",
+        "title": "Rumor"
+      },
+      {
+        "src": "/media/images/7c33c8f86678bb354f3481bf0d096bba2774ef9f-990x942.png",
+        "width": 990,
+        "height": 942,
+        "slug": "rumor",
+        "title": "Rumor"
+      },
+      {
+        "src": "/media/images/9153e900970a5d4b9e0be5549e589c811cdd1114-1935x1054.png",
+        "width": 1935,
+        "height": 1054,
+        "slug": "rumor",
+        "title": "Rumor"
+      },
+      {
+        "src": "/media/images/09899536ca0b587584c8efe3d82d03db7d985e4e-1935x1054.webp",
+        "width": 1935,
+        "height": 1054,
+        "slug": "pollen",
+        "title": "Pollen"
+      },
+      {
+        "src": "/media/images/5fabbb41b7261af7acd15441ab74f06d6dffd17c-1935x1054.webp",
+        "width": 1935,
+        "height": 1054,
+        "slug": "pollen",
+        "title": "Pollen"
+      },
+      {
+        "src": "/media/images/42b216d4f3e648c2b33d96aff1058b20fd783cf8-954x908.webp",
+        "width": 954,
+        "height": 908,
+        "slug": "pollen",
+        "title": "Pollen"
+      },
+      {
+        "src": "/media/images/faf0bf85b96dae6698f7d5b2aecd532a5f5a34e9-954x908.webp",
+        "width": 954,
+        "height": 908,
+        "slug": "pollen",
+        "title": "Pollen"
+      },
+      {
+        "src": "/media/images/8f7e00ffdd0266e01f315a861c65e145f2c8160b-954x908.webp",
+        "width": 954,
+        "height": 908,
+        "slug": "pollen",
+        "title": "Pollen"
+      },
+      {
+        "src": "/media/images/f558fec40e64e0ab40093a761445893e54f7364b-954x908.webp",
+        "width": 954,
+        "height": 908,
+        "slug": "pollen",
+        "title": "Pollen"
+      },
+      {
+        "src": "/media/images/ba25d6435b48c8da9c7c6e53007726bcc660f1d2-1935x1054.webp",
+        "width": 1935,
+        "height": 1054,
+        "slug": "pollen",
+        "title": "Pollen"
+      },
+      {
+        "src": "/media/images/27718179557fb152c16480a7a511005c0de76a26-1935x1054.webp",
+        "width": 1935,
+        "height": 1054,
+        "slug": "pollen",
+        "title": "Pollen"
+      },
+      {
+        "src": "/media/images/483906aca4b9c5dc03728c002f431250a51c1496-954x908.webp",
+        "width": 954,
+        "height": 908,
+        "slug": "pollen",
+        "title": "Pollen"
+      },
+      {
+        "src": "/media/images/8591a558555f52444e061a75f18b573905f78b86-954x908.webp",
+        "width": 954,
+        "height": 908,
+        "slug": "pollen",
+        "title": "Pollen"
+      },
+      {
+        "src": "/media/images/73ed6def601a17c5ea680a57ca5aa71f5119febc-1728x1117.jpg",
+        "width": 1728,
+        "height": 1117,
+        "slug": "",
+        "title": "RemyShoots website: the introduction, a portrait under the REMYSHOOTS® wordmark"
+      },
+      {
+        "src": "/media/images/b3affcee9e7ff7a6b932ba3cab3c8705e692518f-1392x1044.jpg",
+        "width": 1392,
+        "height": 1044,
+        "slug": "",
+        "title": "Woolworths Black Credit Card app on an iPhone"
+      },
+      {
+        "src": "/media/images/2d9be248712d5331504c2159c5f053e0baa0b358-1392x853.jpg",
+        "width": 1392,
+        "height": 853,
+        "slug": "",
+        "title": "Woolworths app product page for a linen midi dress on an iPhone"
+      },
+      {
+        "src": "/media/images/7817492fc87185b4a0eeff059248c2a7ae1a96d7-1392x918.jpg",
+        "width": 1392,
+        "height": 918,
+        "slug": "",
+        "title": "Woolworths Financial Services card application on a desktop monitor"
+      },
+      {
+        "src": "/media/images/063426d3a1a6ee14ca5cc82eaab23eca800a854f-1512x982.jpg",
+        "width": 1512,
+        "height": 982,
+        "slug": "",
+        "title": "ParallelStudio website: A Studio for Founders, BKLYN-NYC 2020–2026©"
+      },
+      {
+        "src": "/media/images/f6118b90657bfea249ba5f2a22f0b8283a1170fa-1512x982.png",
+        "width": 1512,
+        "height": 982,
+        "slug": "",
+        "title": "ParallelStudio website: About Our Studio"
+      },
+      {
+        "src": "/media/images/eb778d5ffecb5591c7b8fe3c633e0c758cb8365a-1512x982.jpg",
+        "width": 1512,
+        "height": 982,
+        "slug": "",
+        "title": "ParallelStudio website: 2020, with the founders"
+      },
+      {
+        "src": "/media/images/04ecf4b6d805a141fbb6156250bcc899f829001c-1512x982.jpg",
+        "width": 1512,
+        "height": 982,
+        "slug": "",
+        "title": "ParallelStudio website: the team page, Co-Founder / CEO"
+      },
+      {
+        "src": "/media/images/5b494f85e9de00b133544246967c1c26125ca7ec-1363x1022.jpg",
+        "width": 1363,
+        "height": 1022,
+        "slug": "",
+        "title": "Woolworths website's Witchery page on a laptop"
+      },
+      {
+        "src": "/media/images/214947d37fef7458452393dc62c70b226d76a477-1512x982.jpg",
+        "width": 1512,
+        "height": 982,
+        "slug": "",
+        "title": "News Watch"
+      },
+      {
+        "src": "/media/images/c55c91f6884b9ad1664bd00e85b69dc1155c766b-1512x885.jpg",
+        "width": 1512,
+        "height": 885,
+        "slug": "",
+        "title": "News Watch"
+      }
+    ],
+    "headlines": [
+      "arcmarumo.com wins CSSDA Website of the Day",
+      "arcmarumo.com wins CSSDA Best UI Design/Best UX Design/Best Innovation",
+      "arcmarumo.com featured on Codrops",
+      "arcmarumo.com is an Awwwards Nominee",
+      "arcmarumo.com featured in Muzli Picks",
+      "Depthfirst raised $40 Million Series A",
+      "Depthfirst raised $80 Million Series B",
+      "remyshoots wins CSSDA Special Kudos / Best UI Design/Best Innovation / Best UX Design",
+      "rumor secures $3M client Investment",
+      "remyshoots is an AWWWARDS Site Of the day Nominee",
+      "remyshoots wins Awwwards Honorable Mention"
+    ],
+    "animationDuration": "118.6s"
+  },
+  "work": {
+    "remyshoots": {
+      "title": "RemyShoots",
+      "client": "RemyShoots",
+      "year": 2026,
+      "services": [
+        "Web Design",
+        "Development"
+      ],
+      "results": [
+        "CSSDA Special Kudos",
+        "CSSDA Best UI Design",
+        "CSSDA Best Innovation",
+        "CSSDA Best UX Design",
+        "Awwwards Honorable Mention"
+      ],
+      "description": "Built to get the work seen, and recognised with four CSSDA awards",
+      "summary": "RemyShoots needed a site as strong as the photography, one that gets the work seen and brings in enquiries. I designed and built it image-first, on an SEO-ready foundation made to be found. It went on to win four CSSDA awards, including Best UI and Best UX.",
+      "url": "https://www.remyshoots.co.za/",
+      "slides": [
+        {
+          "kind": "image",
+          "src": "/media/images/809e961846d4e400d0b9087fb51ae397bbe61639-1068x646.webp",
+          "width": 1068,
+          "height": 646,
+          "alt": "RemyShoots website on a monitor"
+        },
+        {
+          "kind": "video",
+          "src": "/media/videos/8e4d86c2e516177a39c35c48573a2872600f6cba.mp4",
+          "width": 4,
+          "height": 3,
+          "alt": "RemyShoots loading screen",
+          "still": {
+            "src": "/media/images/5142c5e3b890e92f3c7aa5e8ded1c4aaa399867b-3200x2400.webp",
+            "width": 3200,
+            "height": 2400
+          }
+        },
+        {
+          "kind": "video",
+          "src": "/media/videos/cf27583416587e82347c4c3a040bf07c1bf7c1a8.mp4",
+          "width": 4,
+          "height": 3,
+          "alt": "",
+          "still": {
+            "src": "/media/images/899e617ac69995095d630f7c6463f13109705ea7-3200x2400.webp",
+            "width": 3200,
+            "height": 2400
+          }
+        },
+        {
+          "kind": "video",
+          "src": "/media/videos/a6cafe8cd07505def709e4107bebf2668f69c9d0.mp4",
+          "width": 4,
+          "height": 3,
+          "alt": "",
+          "still": {
+            "src": "/media/images/d355235cfc574d4f50faff4197625112d6f2f384-3200x2400.webp",
+            "width": 3200,
+            "height": 2400
+          }
+        },
+        {
+          "kind": "video",
+          "src": "/media/videos/4499754e9b6688e5656571ebb71ef82fc72a5715.mp4",
+          "width": 4,
+          "height": 3,
+          "alt": "",
+          "still": {
+            "src": "/media/images/86d2b79bbb431701da8e2e875acdd98c89f67e51-3200x2400.webp",
+            "width": 3200,
+            "height": 2400
+          }
+        },
+        {
+          "kind": "video",
+          "src": "/media/videos/e6a5a87192d252a7bd4747826436cc5e56b4e6a7.mp4",
+          "width": 4,
+          "height": 3,
+          "alt": "",
+          "still": {
+            "src": "/media/images/ac1a6cc4ecff56660b03a1d19bf5ad4774facf17-3200x2400.webp",
+            "width": 3200,
+            "height": 2400
+          }
+        },
+        {
+          "kind": "video",
+          "src": "/media/videos/25c74977ffd50b07f3f109194a95769e1fd0ff37.mp4",
+          "width": 4,
+          "height": 3,
+          "alt": "",
+          "still": {
+            "src": "/media/images/485f088a354ae9405e22e1bb3bd38023bf4dc0a0-3200x2400.webp",
+            "width": 3200,
+            "height": 2400
+          }
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/3b67599d89bf4a7fa3e818275715488b66635717-1600x1200.png",
+          "width": 1600,
+          "height": 1200,
+          "alt": ""
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/71f28582a657e1b30e2d7a274e262f8fa61e49c3-1600x1200.png",
+          "width": 1600,
+          "height": 1200,
+          "alt": ""
+        }
+      ],
+      "sections": [
+        {
+          "at": 1,
+          "key": "copy-1",
+          "label": "The brief",
+          "lead": "A site as strong as the photography.",
+          "body": [
+            "RemyShoots' old site missed its search targets and hid the studio's other work. The brief was to keep its distinctive identity and make a site that's clear, made to be found, and a pleasure to look through.",
+            "I wrote it for three people: the brand's custodian who needs a safe pair of hands, someone building a personal brand, and the aspiring shooter who wants to learn."
+          ]
+        },
+        {
+          "at": 2,
+          "key": "copy-3",
+          "label": "01 · First impression",
+          "lead": "Bold, but out of the work's way.",
+          "body": [
+            "RemyShoots' red and type, plenty of room around the work, and motion that makes it feel alive without getting in the way. You choose to come in with sound or without."
+          ]
+        },
+        {
+          "at": 3,
+          "key": "copy-5",
+          "label": "02 · The work",
+          "lead": "Three ways to browse.",
+          "body": [
+            "The work can be seen as a slider, a grid or a list, each a click apart, with a fisheye lens and sound to turn on or off."
+          ]
+        },
+        {
+          "at": 4,
+          "key": "copy-7",
+          "label": "03 · Projects",
+          "lead": "Stills and motion, each their own way.",
+          "body": [
+            "A project's stills run edge to edge as you scroll, and its motion plays on a timeline, with the next project waiting at the end."
+          ]
+        },
+        {
+          "at": 6,
+          "key": "copy-10",
+          "label": "04 · Hands-free",
+          "lead": "Step in front of the camera.",
+          "body": [
+            "Turn on gestures and the camera follows your hands, all the way to taking your own portrait: a countdown, then a RemyShoots print to download."
+          ]
+        },
+        {
+          "at": 7,
+          "key": "copy-12",
+          "label": "05 · The studio",
+          "lead": "Who they are, everywhere.",
+          "body": [
+            "The studio's pages set out who RemyShoots are, what they do and the brands they've worked with, and it all works as well on a phone."
+          ]
+        },
+        {
+          "at": 9,
+          "key": "copy-15",
+          "label": "Outcome",
+          "lead": "Seen around the world.",
+          "body": [
+            "The site earned an Awwwards Honorable Mention and four CSSDA awards: Best UI, Best UX, Best Innovation and Special Kudos.",
+            "In its first five weeks it had 31,284 page views from 12,217 visitors, about 2.6 pages each. Over a third came from Awwwards, and people visited from India, the US, France, Brazil, Germany and beyond."
+          ]
+        }
+      ],
+      "next": {
+        "slug": "depthfirst",
+        "title": "DepthFirst",
+        "discipline": "Web Design • Web App",
+        "sleeve": "/media/images/0b6a9d47b94e751d049df2b3f31706402e30836b-762x1150.webp",
+        "photo": "/media/images/1e785abc6ea263ada196e99147894f934cb711d3-1400x1050.webp"
+      },
+      "seoDescription": "RemyShoots, 2026: an image-first photography website, designed and built to be found, and winner of four CSSDA awards including Best UI and Best UX."
+    },
+    "depthfirst": {
+      "title": "DepthFirst",
+      "client": "DepthFirst",
+      "year": 2025,
+      "services": [
+        "Web Design",
+        "UI/UX Design"
+      ],
+      "results": [
+        "$40 Million Series A",
+        "$80 Million Series B"
+      ],
+      "description": "Leading all design from pre‑seed to a $500m valuation",
+      "summary": "We led all of Depth First's design from their earliest days through their $80m Series B, evolving the brand, product, and marketing as the company scaled, so the team could stay focused on building.",
+      "url": "https://depthfirst-mirror.netlify.app/",
+      "slides": [
+        {
+          "kind": "video",
+          "src": "/media/videos/4655ec6c497bfe49f56e184b1d4481e2387c8661.mp4",
+          "width": 1920,
+          "height": 1076,
+          "alt": "Scrolling through the DepthFirst website",
+          "poster": "/media/images/174d5c09dec10fd9b128568b832c7aa104f7f2a0-1920x1076.webp",
+          "still": {
+            "src": "/media/images/0516886a42fdd73d8f3cb75c11cbcf4902fdac76-1920x1076.webp",
+            "width": 1920,
+            "height": 1076
+          }
+        },
+        {
+          "kind": "image",
+          "src": "/work/depthfirst/web-hero.051de8.webp",
+          "width": 2400,
+          "height": 1500,
+          "alt": "The website's landing page, with its benchmark section lifted out"
+        },
+        {
+          "kind": "image",
+          "src": "/work/depthfirst/web-landing.9cf608.webp",
+          "width": 2400,
+          "height": 1500,
+          "alt": "The whole landing page, top to bottom, in three columns"
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/c3440af28fe01eed31f8fd117e67994a0b365c38-1400x935.webp",
+          "width": 1400,
+          "height": 935,
+          "alt": "DepthFirst on mobile"
+        },
+        {
+          "kind": "image",
+          "src": "/work/depthfirst/web-pages.0df480.webp",
+          "width": 2400,
+          "height": 1500,
+          "alt": "About, Research and Book a demo"
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/744df0ed421dc4776d801176d2e3db61d4994465-954x908.webp",
+          "width": 954,
+          "height": 908,
+          "alt": "",
+          "pair": true
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/24b01c292ec95f0adc9ce21abe3bd35804ecece3-954x908.webp",
+          "width": 954,
+          "height": 908,
+          "alt": ""
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/1e785abc6ea263ada196e99147894f934cb711d3-1400x1050.webp",
+          "width": 1400,
+          "height": 1050,
+          "alt": "DepthFirst dashboard on a tablet"
+        },
+        {
+          "kind": "image",
+          "src": "/work/depthfirst/before-after.35b037.webp",
+          "width": 2400,
+          "height": 1500,
+          "alt": "Before: the repository's repair log. After: the redesigned overview, ranked by what to fix"
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/b5e13f2444ac239c00fba9fee8330b9af9bdaf86-1935x1054.webp",
+          "width": 1935,
+          "height": 1054,
+          "alt": ""
+        },
+        {
+          "kind": "image",
+          "src": "/work/depthfirst/home.10d8b3.webp",
+          "width": 1650,
+          "height": 1500,
+          "alt": "The home dashboard, with its most urgent finding, a headline count and a trend lifted out"
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/49db76e9315b30f64a81930671ff2cd335ac6929-954x908.webp",
+          "width": 954,
+          "height": 908,
+          "alt": ""
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/c6920fe46d05065a5bec52b698091a75a1d1ee9d-954x908.webp",
+          "width": 954,
+          "height": 908,
+          "alt": ""
+        },
+        {
+          "kind": "image",
+          "src": "/work/depthfirst/gating.2fd28d.webp",
+          "width": 2400,
+          "height": 1500,
+          "alt": "Secrets: exposed secrets blurred behind a prompt to talk to sales"
+        },
+        {
+          "kind": "image",
+          "src": "/work/depthfirst/msa.8e1fee.webp",
+          "width": 1600,
+          "height": 1520,
+          "alt": "Onboarding: accepting the proof-of-concept agreement"
+        },
+        {
+          "kind": "image",
+          "src": "/work/depthfirst/workflow.c520c7.webp",
+          "width": 2400,
+          "height": 1500,
+          "alt": "The workflow builder: a code-issue trigger routed to Slack and Linear"
+        },
+        {
+          "kind": "image",
+          "src": "/work/depthfirst/system.297a65.webp",
+          "width": 2400,
+          "height": 1500,
+          "alt": "The design system: surfaces, accents, severity colours, badges, actions and type"
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/f7a79b6043008eaab5e004c9d7a68d1110d7be3a-954x908.webp",
+          "width": 954,
+          "height": 908,
+          "alt": ""
+        },
+        {
+          "kind": "image",
+          "src": "/work/depthfirst/issues.e82754.webp",
+          "width": 1600,
+          "height": 1520,
+          "alt": "The Issues list in light mode"
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/c68af2acf9ee736fa93e2d83d796270deb62d83e-954x908.webp",
+          "width": 954,
+          "height": 908,
+          "alt": ""
+        }
+      ],
+      "sections": [
+        {
+          "at": 1,
+          "key": "copy-1",
+          "label": "The website",
+          "lead": "A website that leads with proof.",
+          "body": [
+            "We designed DepthFirst's marketing site for desktop and mobile: the landing page, About, Research, customer stories and case studies, and booking a demo.",
+            "The landing page goes from what General Security Intelligence does to its benchmark results, customer quotes and the lab's research, with a demo a click away throughout."
+          ]
+        },
+        {
+          "at": 7,
+          "key": "copy-7",
+          "label": "The product",
+          "lead": "A security platform that fixes what it finds.",
+          "body": [
+            "DepthFirst connects to a team's GitHub repositories and scans their code, dependencies, containers and secrets, then opens pull requests that repair what it finds. An AI Security Reviewer comments on every pull request."
+          ]
+        },
+        {
+          "at": 8,
+          "key": "copy-9",
+          "label": "The problem",
+          "lead": "It showed what the engine did, not what to do next.",
+          "body": [
+            "A repository opened on its repair history: every automated run, its pull request and its status. In staging that was 22 repairs, none merged and 10 failed, the same upgrade tried again and again.",
+            "Accurate, but it didn't answer what people open it to find out: what's most dangerous, and what can be fixed today."
+          ]
+        },
+        {
+          "at": 9,
+          "key": "copy-11",
+          "label": "01 · Repositories",
+          "lead": "From a log to a to-do list.",
+          "body": [
+            "A repository now opens on its overview: vulnerabilities by severity, how many dependencies are vulnerable and how many of those are direct, and the fixes merged, open or failed.",
+            "Below it, every available update, with whether the vulnerable code is reachable, the version to move to and a button to do it. The run log is a tab away."
+          ]
+        },
+        {
+          "at": 10,
+          "key": "copy-13",
+          "label": "02 · Home",
+          "lead": "A home that starts with the most urgent thing.",
+          "body": [
+            "The dashboard leads with the day's security to-do list, the most urgent finding first with a one-click fix, beside live incidents that say whether a public attack like the Shai-Hulud 2.0 supply-chain attack reaches you, failed scans, and posture trends.",
+            "It took six passes to get the balance right."
+          ]
+        },
+        {
+          "at": 11,
+          "key": "copy-15",
+          "label": "03 · Security Reviewer",
+          "lead": "Making the AI's work visible.",
+          "body": [
+            "The Security Reviewer comments on pull requests on its own. Its analytics show what it did over any period: pull requests reviewed, comments made and addressed, feedback and what it learned, with each review's findings.",
+            "When a buyer asks whether the AI is helping, this is the answer."
+          ]
+        },
+        {
+          "at": 13,
+          "key": "copy-18",
+          "label": "04 · Sales",
+          "lead": "Designed around how it's sold.",
+          "body": [
+            "DepthFirst starts with a proof of concept, so a new team accepts the PoC agreement as part of onboarding and starts straight away.",
+            "Paid findings are shown, then held back: on Secrets, the real results sit blurred behind a count and a way to talk to sales."
+          ]
+        },
+        {
+          "at": 15,
+          "key": "copy-21",
+          "label": "05 · Workflows",
+          "lead": "Into the tools teams already use.",
+          "body": [
+            "A workflow builder sends findings where people work: pick a trigger (a code issue, a dependency, a container, a secret, a pull request's comments or status), filter it, then post to Slack, open a Jira or Linear issue, call a webhook or send an email, with a test run before saving."
+          ]
+        },
+        {
+          "at": 16,
+          "key": "copy-23",
+          "label": "06 · Design system",
+          "lead": "One system, light and dark.",
+          "body": [
+            "Everything sits on one design system: semantic colour tokens for light and dark, type and spacing scales for desktop and mobile, and a component library from severity badges and finding actions to tables and navigation.",
+            "Light mode arrived with a single Issues list for code and dependency findings."
+          ]
+        },
+        {
+          "at": 19,
+          "key": "copy-27",
+          "label": "Outcome",
+          "lead": "From pre-seed to a $500m valuation.",
+          "body": [
+            "We've designed DepthFirst's product, brand and marketing from its earliest days through a $40m Series A, an $80m Series B and a $500m valuation, as it grew from scanning code into a platform that finds, fixes and reviews."
+          ]
+        }
+      ],
+      "next": {
+        "slug": "makereign-academy",
+        "title": "MakeReign Academy",
+        "discipline": "Web Design • Webflow Development",
+        "sleeve": "/media/images/2c6d662d3a03cc811f4c4181f3752181cb1cdb05-762x1150.webp",
+        "photo": "/media/images/6fa2e1578133dc3030a9886a9b2cb1030bac889d-1400x1050.webp"
+      },
+      "seoDescription": "DepthFirst, 2025: leading all design from pre-seed to a $500M valuation and an $80M Series B, across brand, product and marketing."
+    },
+    "makereign-academy": {
+      "title": "MakeReign Academy",
+      "client": "MakeReign",
+      "year": 2023,
+      "services": [
+        "Web Design",
+        "Development"
+      ],
+      "results": [],
+      "description": "A 3D Web Experience Meets Talent Acquisition at MakeReign",
+      "summary": "As part of MakeReign’s new initiative, Labs focused on upskilling internal talent, I contributed to launching the MakeReign Academy site, designed to attract top design graduates to the agency. Alongside this, I explored and implemented 3D web experiences using Three.js and Spline, bringing interactive 3D websites to life in Webflow.",
+      "url": "https://mr-graduate-programme.netlify.app/",
+      "slides": [
+        {
+          "kind": "video",
+          "src": "/media/videos/f9a29174e29e77a2157bf3d9c9ce0cc227f49a0e.mp4",
+          "width": 1920,
+          "height": 1076,
+          "alt": "The MakeReign Academy site loading to 100%",
+          "poster": "/media/images/41d1e24b01b65b96abd5b87685b32c6dbfe73692-1920x1076.webp",
+          "still": {
+            "src": "/media/images/c085a4042c414401968a29d5bd7c523a0bfc6087-1920x1076.webp",
+            "width": 1920,
+            "height": 1076
+          }
+        },
+        {
+          "kind": "video",
+          "src": "/media/videos/9e98e181b9f5ed801bc41e041e97c8532ee4dcfb.mp4",
+          "width": 1280,
+          "height": 716,
+          "alt": "MakeReign Academy: the ideal candidate",
+          "poster": "/media/images/21701a6e4526b9ac6ad40cbda0ae52b462e5eaee-1280x716.webp",
+          "still": {
+            "src": "/media/images/09a396b556552a5e610ac3f65d8916dae12f77aa-1280x716.webp",
+            "width": 1280,
+            "height": 716
+          }
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/6fa2e1578133dc3030a9886a9b2cb1030bac889d-1400x1050.webp",
+          "width": 1400,
+          "height": 1050,
+          "alt": "MakeReign Academy on an iMac"
+        },
+        {
+          "kind": "video",
+          "src": "/media/videos/8de6fcbae80bb5ec2fe4ed231172621368a12dc8.mp4",
+          "width": 1280,
+          "height": 716,
+          "alt": "MakeReign Academy: why join, on a retro computer screen",
+          "poster": "/media/images/3aedccd3d6a0bbc13d25dbab0a1180f97850196a-1280x716.webp",
+          "still": {
+            "src": "/media/images/77d14a9e7a4a85bd1132ea1581b99b488a40f86a-1280x716.webp",
+            "width": 1280,
+            "height": 716
+          }
+        },
+        {
+          "kind": "video",
+          "src": "/media/videos/05272b4ad323794fa51be26443de3f096e2a47a0.mp4",
+          "width": 1280,
+          "height": 716,
+          "alt": "MakeReign Academy: workplace benefits",
+          "poster": "/media/images/47c597f0a2f59b215b922aea92c0d5d3872645ce-1280x716.webp",
+          "still": {
+            "src": "/media/images/9c5f19f2d417b067f32f7a3a3a991ced1a62f49c-1280x716.webp",
+            "width": 1280,
+            "height": 716
+          }
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/7e0575bece2d06ad33891da21480f89949f9fccc-2784x2088.png",
+          "width": 2784,
+          "height": 2088,
+          "alt": ""
+        },
+        {
+          "kind": "video",
+          "src": "/media/videos/230b626f441ebbc31815def31b8126da45f7c6e7.mp4",
+          "width": 1280,
+          "height": 716,
+          "alt": "MakeReign Academy: entries closed",
+          "poster": "/media/images/1eb2d66e4129f67dabcc621a97c6237714d0c436-1280x716.webp",
+          "still": {
+            "src": "/media/images/f23d79f648f068aee673cb4037452c2847823a16-1280x716.webp",
+            "width": 1280,
+            "height": 716
+          }
+        }
+      ],
+      "sections": [],
+      "next": {
+        "slug": "refresh",
+        "title": "Refresh",
+        "discipline": "Web Design",
+        "sleeve": "/media/images/ac9e00d6e5087d500bf2219e149e167bd56ecd75-762x1150.webp",
+        "photo": "/media/images/c046e096af46999ebe9b194cc03ac4a32ebfb4bf-1400x797.webp"
+      },
+      "seoDescription": "MakeReign Academy, 2023: a 3D web experience built in Webflow with Three.js and Spline, made to attract top design graduates to MakeReign."
+    },
+    "refresh": {
+      "title": "Refresh",
+      "client": "Refresh",
+      "year": 2024,
+      "services": [
+        "Web Design"
+      ],
+      "results": [],
+      "description": "Boosting Online Presence with a Bold Interactive One-Pager",
+      "summary": "To elevate Refresh’s online presence, I designed a bold, interactive one-page website and collaborated closely with the development team at Salt & Pepper to bring it to life. The site went on to be featured on multiple design platforms, including One Page Love.",
+      "url": "https://refresh-beta.vercel.app/",
+      "slides": [
+        {
+          "kind": "image",
+          "src": "/media/images/c046e096af46999ebe9b194cc03ac4a32ebfb4bf-1400x797.webp",
+          "width": 1400,
+          "height": 797,
+          "alt": "Refresh on an iMac"
+        },
+        {
+          "kind": "video",
+          "src": "/media/videos/c964e523b769e59dfb08daa40b72e96b27ebef1b.mp4",
+          "width": 1280,
+          "height": 716,
+          "alt": "The Refresh homepage: digital product design studio",
+          "poster": "/media/images/45ddd82a7b943827bda43f1f0d9959b5a9945a59-1280x716.webp",
+          "still": {
+            "src": "/media/images/83f1180066731c69da6451a9d77f7fbd397560fc-1280x716.webp",
+            "width": 1280,
+            "height": 716
+          }
+        },
+        {
+          "kind": "video",
+          "src": "/media/videos/f694a4528e5a31a2545a108e961c5cb6041eac2e.mp4",
+          "width": 1280,
+          "height": 716,
+          "alt": "Refresh's about section",
+          "poster": "/media/images/0c9c869a07b58b05f034876311ce1b73c0a08a50-1280x716.webp",
+          "still": {
+            "src": "/media/images/85cbf52e8239f0fbd1629edd5b650a6da4426d76-1280x716.webp",
+            "width": 1280,
+            "height": 716
+          }
+        },
+        {
+          "kind": "image",
+          "src": "/work/refresh/services.bf60cb.webp",
+          "width": 2400,
+          "height": 1500,
+          "alt": "What they do: digital product design and digital branding"
+        },
+        {
+          "kind": "image",
+          "src": "/work/refresh/partners.85c079.webp",
+          "width": 2400,
+          "height": 1500,
+          "alt": "The partners: Standard Bank, Spotify, Accenture, Airbnb, Nestlé and more"
+        },
+        {
+          "kind": "video",
+          "src": "/media/videos/e95950982c1b838f98402b23d098b381c79c3943.mp4",
+          "width": 1280,
+          "height": 716,
+          "alt": "A gallery of the Refresh team at work",
+          "poster": "/media/images/251e06e8aa4814176319181508e45092fd56cc5e-1280x716.webp",
+          "still": {
+            "src": "/media/images/7cc61d03b2ff5c521a77466ca764a099bbdc577e-1280x716.webp",
+            "width": 1280,
+            "height": 716
+          }
+        },
+        {
+          "kind": "image",
+          "src": "/work/refresh/contact.2dc412.webp",
+          "width": 2400,
+          "height": 1500,
+          "alt": "The close: get in touch, and the footer"
+        },
+        {
+          "kind": "image",
+          "src": "/work/refresh/opl.4794f3.webp",
+          "width": 2400,
+          "height": 1500,
+          "alt": "Refresh on One Page Love"
+        }
+      ],
+      "sections": [
+        {
+          "at": 1,
+          "key": "copy-1",
+          "label": "The brief",
+          "lead": "From a holding page to a home.",
+          "body": [
+            "Refresh, a digital product design studio in Johannesburg, had a holding page: its name, one line about what it does, a photo and \"launching soon\".",
+            "I designed a bold, interactive one-pager to show who they are, what they do and who for, and worked closely with Salt & Pepper's developers to build it."
+          ]
+        },
+        {
+          "at": 2,
+          "key": "copy-3",
+          "label": "01 · The team",
+          "lead": "Meet the people at their desks.",
+          "body": [
+            "The team section is a photo of the studio at work, with a hotspot over each person to find out who they are and what they do.",
+            "The bubbles and the way they animate are taken from Figma, where you see your collaborators' cursors and names move around a shared file, so the studio feels like you've just opened their working file."
+          ]
+        },
+        {
+          "at": 3,
+          "key": "copy-5",
+          "label": "02 · The work",
+          "lead": "What they do, and who for.",
+          "body": [
+            "Two disciplines, product design and branding, each with what it covers. Then the partners, from Standard Bank and Spotify to Accenture, Airbnb and Nestlé, each with a line on what was made."
+          ]
+        },
+        {
+          "at": 5,
+          "key": "copy-8",
+          "label": "03 · Proof",
+          "lead": "The studio, and its clients' words.",
+          "body": [
+            "A gallery of the studio at work scrolls by, then clients have their say in a testimonial slider."
+          ]
+        },
+        {
+          "at": 6,
+          "key": "copy-10",
+          "label": "04 · The ask",
+          "lead": "Get in touch, and let's get to work.",
+          "body": [
+            "It ends where every section points: getting in touch, with the project's type, budget and timeline asked up front, over the studio's sign-off, \"Tech Forward. Design Led. Human Made.\""
+          ]
+        },
+        {
+          "at": 7,
+          "key": "copy-12",
+          "label": "Outcome",
+          "lead": "Featured on One Page Love.",
+          "body": [
+            "One Page Love featured the site in its Portfolio collection on 31 October 2024, calling out the team's hotspots and the testimonial slider (\"very impressive\"), and spotlighted it in its Love Letter #63."
+          ]
+        }
+      ],
+      "next": {
+        "slug": "scza",
+        "title": "SCZA",
+        "discipline": "Web Design • Development",
+        "sleeve": "/media/images/de69761688b9f069680c2424a56b4048d88e613b-762x1150.webp",
+        "photo": "/media/images/ce75b5811b26d436eed2c6161b020cce000011a0-1400x968.webp"
+      },
+      "seoDescription": "Refresh, 2024: a bold, interactive one-page website for a digital product design studio, built with Salt & Pepper and featured on One Page Love."
+    },
+    "scza": {
+      "title": "SCZA",
+      "client": "SCZA",
+      "year": 2023,
+      "services": [
+        "Web Design",
+        "Development"
+      ],
+      "results": [],
+      "description": "An online home for South Africa's fastest-growing startup community.",
+      "summary": "Startup Club ZA brings South Africa's founders, investors and enablers together every month. I help design and built its online platform, with ecosystem news, upcoming events and partners in one place and a newsletter to grow the community between meetups.",
+      "url": "https://scza.netlify.app/",
+      "slides": [
+        {
+          "kind": "image",
+          "src": "/media/images/ce75b5811b26d436eed2c6161b020cce000011a0-1400x968.webp",
+          "width": 1400,
+          "height": 968,
+          "alt": "SCZA website"
+        },
+        {
+          "kind": "video",
+          "src": "/media/videos/1325e8e6f0a47324ad1e0393d14f4957848a232e.mp4",
+          "width": 1280,
+          "height": 716,
+          "alt": "The Startup Club ZA logo animation",
+          "poster": "/media/images/739d7aba68649a87acc1d08cb2784f068f85b727-1280x716.webp",
+          "still": {
+            "src": "/media/images/2eb9ab459fae58cd1e02fcdcad647cacd39e170f-1280x716.webp",
+            "width": 1280,
+            "height": 716
+          }
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/24063cc1a424554702456e21ca5e67c715118aa6-1392x929.png",
+          "width": 1392,
+          "height": 929,
+          "alt": ""
+        },
+        {
+          "kind": "video",
+          "src": "/media/videos/3b5843127e68aea23c23355bd62935b619e5b550.mp4",
+          "width": 1280,
+          "height": 716,
+          "alt": "The SCZA homepage: South Africa's tech startup community",
+          "poster": "/media/images/30f64b274160c9e2fce323a02862f6dc3113a86f-1280x716.webp",
+          "still": {
+            "src": "/media/images/a5ca57ff2e08adca944afb34a025c9b199cbe7e0-1280x716.webp",
+            "width": 1280,
+            "height": 716
+          }
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/2926d0395e89a7ecd02a32a5dbbd027a50377425-1392x893.png",
+          "width": 1392,
+          "height": 893,
+          "alt": ""
+        },
+        {
+          "kind": "video",
+          "src": "/media/videos/3b77c8d0c89b4c796d72dd74491438093e36df1b.mp4",
+          "width": 1280,
+          "height": 716,
+          "alt": "The SCZA events list",
+          "poster": "/media/images/24ef601c63a0c0589570d5521a2b32eaf1340f6e-1280x716.webp",
+          "still": {
+            "src": "/media/images/6899e47dd42c4d7c22d68e454d04fdae08a1ad30-1280x716.webp",
+            "width": 1280,
+            "height": 716
+          }
+        },
+        {
+          "kind": "video",
+          "src": "/media/videos/814abd2d0b8f07bd85ca33dd82172c37f8e66df4.mp4",
+          "width": 1280,
+          "height": 716,
+          "alt": "An SCZA page with a photo from an event",
+          "poster": "/media/images/11e865a680bbe469db745bd8ecc118f1da87513f-1280x716.webp",
+          "still": {
+            "src": "/media/images/b7c86f463d94396cb324f7da9b2948b487a10d76-1280x716.webp",
+            "width": 1280,
+            "height": 716
+          }
+        }
+      ],
+      "sections": [],
+      "next": {
+        "slug": "rumor",
+        "title": "Rumor",
+        "discipline": "UI/UX Design",
+        "sleeve": "/media/images/da5428375cc9fd88bf102e806c3339ce75d3ece5-762x1150.webp",
+        "photo": "/media/images/870f69c287b0a37cd745368ccbaa5f40efd14203-1400x1333.webp"
+      },
+      "seoDescription": "Startup Club ZA, 2023: an online home for South Africa's fastest-growing startup community, with ecosystem news, events, partners and a newsletter."
+    },
+    "rumor": {
+      "title": "Rumor",
+      "client": "Rumor",
+      "year": 2026,
+      "services": [
+        "UI/UX Design"
+      ],
+      "results": [
+        "$3M client Investment"
+      ],
+      "description": "Event infrastructure powering 1,000+ of the most exclusive events",
+      "summary": "After cycling through agencies and using freelancers, Rumor consolidated all of their design & engineering to Parallel Studio. We rebuilt their entire platform for the Summer 2.0 release.",
+      "url": null,
+      "slides": [
+        {
+          "kind": "image",
+          "src": "/media/images/31f36aa06d3bcec22712342935da5623b1062b77-1935x1054.png",
+          "width": 1935,
+          "height": 1054,
+          "alt": ""
+        },
+        {
+          "kind": "image",
+          "src": "/work/rumor/dashboard.c174b0.webp",
+          "width": 2400,
+          "height": 1500,
+          "alt": "Before: the events dashboard as a grid of posters. After: each event as a card in its flyer's colours, with its numbers"
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/2d1e16a3ca01bfa9e7daff11ced5f9a54d5f98c8-990x942.png",
+          "width": 990,
+          "height": 942,
+          "alt": "",
+          "pair": true
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/47b0f7156e27084f889536f6292f482d05a76987-954x908.png",
+          "width": 954,
+          "height": 908,
+          "alt": ""
+        },
+        {
+          "kind": "image",
+          "src": "/work/rumor/overview.3e66e5.webp",
+          "width": 2400,
+          "height": 1500,
+          "alt": "Before: an event as a poster and a list of details. After: the event's overview, with quick actions, guests and recent activity"
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/85f96431bf922edd95295dc94d19e374966a1c8d-1935x1054.png",
+          "width": 1935,
+          "height": 1054,
+          "alt": ""
+        },
+        {
+          "kind": "image",
+          "src": "/work/rumor/invite.5f6ac9.webp",
+          "width": 2400,
+          "height": 1500,
+          "alt": "Inviting guests from the host's network, and mapping a spreadsheet's columns"
+        },
+        {
+          "kind": "image",
+          "src": "/work/rumor/guests.876800.webp",
+          "width": 2400,
+          "height": 1500,
+          "alt": "The guest list at check-in, with a guest's profile open"
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/ce611fdb0d62041d84fd44a44cebf49c746a569e-1935x1054.png",
+          "width": 1935,
+          "height": 1054,
+          "alt": ""
+        },
+        {
+          "kind": "image",
+          "src": "/work/rumor/floor.b64aab.webp",
+          "width": 2400,
+          "height": 1500,
+          "alt": "The floor plan: building the room, then seating confirmed guests"
+        },
+        {
+          "kind": "image",
+          "src": "/work/rumor/impact.87be20.webp",
+          "width": 2400,
+          "height": 1500,
+          "alt": "Before: the impact report's heavy bars. After: the redesigned guest report"
+        },
+        {
+          "kind": "image",
+          "src": "/work/rumor/network.a03b02.webp",
+          "width": 2400,
+          "height": 1500,
+          "alt": "The host's network, with a contact's profile open"
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/78575112592cbaf38940f2bc18262eb4189b9e31-954x908.png",
+          "width": 954,
+          "height": 908,
+          "alt": "",
+          "pair": true
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/0fbaea96e014499bfae093b45da6ee60dffb1dc6-954x908.png",
+          "width": 954,
+          "height": 908,
+          "alt": ""
+        },
+        {
+          "kind": "video",
+          "src": "/work/rumor/home.8daff2.mp4",
+          "poster": "/work/rumor/home-poster.df16a7.webp",
+          "width": 1200,
+          "height": 1500,
+          "alt": "Spinning the wheel of posters on Home, then scrolling down to the rows of venues"
+        },
+        {
+          "kind": "image",
+          "src": "/work/rumor/app-home.3ee4cd.webp",
+          "width": 2400,
+          "height": 1500,
+          "alt": "Home's wheel of posters, the rows of venues, and a venue's upcoming events"
+        },
+        {
+          "kind": "image",
+          "src": "/work/rumor/app-event-guest.478031.webp",
+          "width": 2400,
+          "height": 1500,
+          "alt": "A guest's event page, invited, pending, going and after the event, each in its poster's colours"
+        },
+        {
+          "kind": "image",
+          "src": "/work/rumor/app-event-host.c03159.webp",
+          "width": 2400,
+          "height": 1500,
+          "alt": "A host's event page before the night, on the day with check-in, and after, with the impact summary"
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/a20844a2667cebcc6195c140dc879d022bcab897-3534x1924.png",
+          "width": 3534,
+          "height": 1924,
+          "alt": "Event Page"
+        },
+        {
+          "kind": "video",
+          "src": "/work/rumor/whos-going.c32cd7.mp4",
+          "poster": "/work/rumor/whos-going-poster.5c2bb3.webp",
+          "width": 1200,
+          "height": 1500,
+          "alt": "Opening Who's going: mutuals pour in as the count rises, two are thrown, then one is held for its menu"
+        },
+        {
+          "kind": "image",
+          "src": "/work/rumor/app-whos-going.596598.webp",
+          "width": 2400,
+          "height": 1500,
+          "alt": "The event's Who's going row, the pit of mutuals, and a held mutual's card and menu"
+        },
+        {
+          "kind": "video",
+          "src": "/work/rumor/ticket.3aceeb.mp4",
+          "poster": "/work/rumor/ticket-poster.44052b.webp",
+          "width": 1200,
+          "height": 1500,
+          "alt": "Opening a ticket: the orb gathers, scatters under a finger, then switches from general admission to VIP"
+        },
+        {
+          "kind": "image",
+          "src": "/work/rumor/app-ticket.763a75.webp",
+          "width": 2400,
+          "height": 1500,
+          "alt": "An event with View Ticket, then its general admission and VIP tickets as orbs"
+        },
+        {
+          "kind": "image",
+          "src": "/work/rumor/app-guestlist.f4b09d.webp",
+          "width": 2400,
+          "height": 1500,
+          "alt": "The guest list's confirmed guests and requests, and two guests in Swipe View"
+        },
+        {
+          "kind": "video",
+          "src": "/work/rumor/guestlist.42a09d.mp4",
+          "poster": "/work/rumor/guestlist-poster.fbf440.webp",
+          "width": 1200,
+          "height": 1500,
+          "alt": "From the event to its guest list and requests, then shortlisting and passing in Swipe View"
+        },
+        {
+          "kind": "image",
+          "src": "/work/rumor/system.50816a.webp",
+          "width": 2400,
+          "height": 1500,
+          "alt": "The design system's colour ramps and type scale"
+        },
+        {
+          "kind": "image",
+          "src": "/work/rumor/colours.34c2ea.webp",
+          "width": 2400,
+          "height": 1500,
+          "alt": "Semantic colours in light and dark"
+        }
+      ],
+      "sections": [
+        {
+          "at": 1,
+          "key": "copy-1",
+          "label": "The brief",
+          "lead": "One team for the whole platform.",
+          "body": [
+            "After cycling through agencies and freelancers, Rumor moved all of its design and engineering to Parallel Studio. The brief: rebuild the platform behind 1,000+ of the most exclusive events for its Summer 2.0 release.",
+            "That's the host portal on the web, and the host and guest apps."
+          ]
+        },
+        {
+          "at": 2,
+          "key": "copy-3",
+          "label": "01 · Events",
+          "lead": "From a wall of posters to live events.",
+          "body": [
+            "The old dashboard was a grid of posters, each with a name and a date. Now every event is a card in its own flyer's colours: how soon it starts, where, how many are invited, requesting and confirmed, and invite, check-in and share a click away."
+          ]
+        },
+        {
+          "at": 5,
+          "key": "copy-6",
+          "label": "02 · The event",
+          "lead": "Everything about an event on one screen.",
+          "body": [
+            "An event opens on its overview: invite, announce, share and edit up top; the guests invited, requesting and confirmed, with the ticket mix; what's just happened; and the way to announcements, tracking links, the photo album and the floor plan."
+          ]
+        },
+        {
+          "at": 6,
+          "key": "copy-8",
+          "label": "03 · Guests",
+          "lead": "Inviting, curating and checking in.",
+          "body": [
+            "Hosts invite from their network and past events, a spreadsheet, email, a link or by hand, and choose whether people are confirmed straight away or asked first.",
+            "The guest list keeps every status in one row of tabs, plus-ones under their guest and tickets checked in one by one, with a guest's profile, seat, tags and answers a click away. A floor plan seats them."
+          ]
+        },
+        {
+          "at": 10,
+          "key": "copy-13",
+          "label": "04 · Impact",
+          "lead": "What the night was worth.",
+          "body": [
+            "After the event, Impact shows who came, from gender and following to notable guests, industries, companies and roles, then the content they posted with its reach and estimated media value, and how the announcements did. It all goes into a report the host can share."
+          ]
+        },
+        {
+          "at": 11,
+          "key": "copy-15",
+          "label": "05 · Network",
+          "lead": "Every guest, remembered.",
+          "body": [
+            "A host's network keeps everyone from every event, with filters, lists and profiles filled out with their audience, content and the brands they work with. Chat keeps the conversation with each guest next to their status."
+          ]
+        },
+        {
+          "at": 14,
+          "key": "copy-20",
+          "label": "06 · Home",
+          "lead": "Posters first, on a wheel you can spin.",
+          "body": [
+            "In the app, Home opens on the events Rumor is spotlighting, their posters standing on a 3D wheel. Drag it and it carries your momentum, with a click you can feel as each poster passes the front, then settles on the nearest one, the page glowing softly in its colours. Tap it to open the event.",
+            "Below, venues come in rows by the group that runs them. Each venue opens on its upcoming events, and from those guests can ask for a table."
+          ]
+        },
+        {
+          "at": 16,
+          "key": "copy-23",
+          "label": "07 · The event",
+          "lead": "One page that changes with the night.",
+          "body": [
+            "Every event page takes its colour from its poster, with the text set light or dark so it stays readable. The poster sits large up top and folds into a title bar as you scroll, and a pill says where you stand.",
+            "For guests, the actions follow the invite: accept it, update an application while it's pending, open the ticket once you're going, and find it again after. For hosts: invite before the night, check guests in on the day with the count so far, and afterwards go straight to the report, with the guests' following and gender split summed up on the page."
+          ]
+        },
+        {
+          "at": 19,
+          "key": "copy-27",
+          "label": "08 · Who's going",
+          "lead": "Your friends, poured in.",
+          "body": [
+            "Who's going opens over the event as a pit of your mutuals, one ball each. They pour in, bump into each other and settle as the count in the middle ticks up to how many are going, and you can pick any of them up and throw them around.",
+            "Tap and hold a ball and it lifts out of the pile, like an iOS context menu: a card with their name, handle and followers, and quick actions to view their profile, open their Instagram, copy their handle or share them."
+          ]
+        },
+        {
+          "at": 21,
+          "key": "copy-30",
+          "label": "09 · The ticket",
+          "lead": "The code, made into an orb.",
+          "body": [
+            "The QR code became an orb: 2,400 grains in the event's colour around the Rumor R, which gather when the ticket opens and scatter under your finger. The ticket's code rides in a faint colour pattern beneath them, which the host's iPhone reads from live video, alongside ordinary QR codes.",
+            "It opens as a sheet over the event, with the ticket type and name under the orb, and a guest holding more than one ticket switches between them from the row below."
+          ]
+        },
+        {
+          "at": 23,
+          "key": "copy-33",
+          "label": "10 · The guest list",
+          "lead": "Less on every row, more within reach.",
+          "body": [
+            "The guest list opens on who's confirmed, with plus-ones tucked under the guest who brought them and anyone still waiting marked Pending. Each row keeps its actions in one menu, search, filters and sort float at the bottom, and a bar beneath counts the night's check-ins.",
+            "Requests can be reviewed one at a time in Swipe View: a card for each guest with their event-fit score, tags like Past Guest, and their latest Instagram posts. Swipe right to shortlist, left to pass."
+          ]
+        },
+        {
+          "at": 25,
+          "key": "copy-36",
+          "label": "11 · Design system",
+          "lead": "One system, light and dark.",
+          "body": [
+            "Web and app share one design system: semantic colours for light and dark, a serif for display beside a clean sans for everything else, nearly 4,800 icons in four styles, and around 1,650 component variants."
+          ]
+        },
+        {
+          "at": 27,
+          "key": "copy-39",
+          "label": "Outcome",
+          "lead": "Live for Summer 2.0.",
+          "body": [
+            "The rebuilt platform shipped as Rumor's Summer 2.0 release, behind 1,000+ of the most exclusive events, with design and engineering now in one place."
+          ]
+        }
+      ],
+      "next": {
+        "slug": "pollen",
+        "title": "Pollen",
+        "discipline": "Brand • UI/UX Design",
+        "sleeve": "/media/images/5d872c051b87858247858e962bc7fad82874f136-762x1150.webp",
+        "photo": "/media/images/3a760b07c60fb1bd91bb6f2c801f50f7876f6b47-750x1119.webp"
+      },
+      "seoDescription": "Rumor, 2026: rebuilding the platform behind 1,000+ of the most exclusive events, designed at Parallel Studio for its Summer 2.0 release."
+    },
+    "pollen": {
+      "title": "Pollen",
+      "client": "Pollen",
+      "year": 2025,
+      "services": [
+        "Brand Identity",
+        "UI/UX Design"
+      ],
+      "results": [],
+      "description": "An agentic platform turning your top customers into social proof",
+      "summary": "I helped take Pollen from idea to design partners in a matter of months, building a product that helps companies turn real customer love into social proof that drives demand in a crowded world.",
+      "url": null,
+      "slides": [
+        {
+          "kind": "image",
+          "src": "/media/images/09899536ca0b587584c8efe3d82d03db7d985e4e-1935x1054.webp",
+          "width": 1935,
+          "height": 1054,
+          "alt": ""
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/5fabbb41b7261af7acd15441ab74f06d6dffd17c-1935x1054.webp",
+          "width": 1935,
+          "height": 1054,
+          "alt": ""
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/42b216d4f3e648c2b33d96aff1058b20fd783cf8-954x908.webp",
+          "width": 954,
+          "height": 908,
+          "alt": "",
+          "pair": true
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/faf0bf85b96dae6698f7d5b2aecd532a5f5a34e9-954x908.webp",
+          "width": 954,
+          "height": 908,
+          "alt": ""
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/8f7e00ffdd0266e01f315a861c65e145f2c8160b-954x908.webp",
+          "width": 954,
+          "height": 908,
+          "alt": "",
+          "pair": true
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/f558fec40e64e0ab40093a761445893e54f7364b-954x908.webp",
+          "width": 954,
+          "height": 908,
+          "alt": ""
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/ba25d6435b48c8da9c7c6e53007726bcc660f1d2-1935x1054.webp",
+          "width": 1935,
+          "height": 1054,
+          "alt": ""
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/27718179557fb152c16480a7a511005c0de76a26-1935x1054.webp",
+          "width": 1935,
+          "height": 1054,
+          "alt": ""
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/483906aca4b9c5dc03728c002f431250a51c1496-954x908.webp",
+          "width": 954,
+          "height": 908,
+          "alt": "",
+          "pair": true
+        },
+        {
+          "kind": "image",
+          "src": "/media/images/8591a558555f52444e061a75f18b573905f78b86-954x908.webp",
+          "width": 954,
+          "height": 908,
+          "alt": ""
+        }
+      ],
+      "sections": [],
+      "next": {
+        "slug": "remyshoots",
+        "title": "RemyShoots",
+        "discipline": "Web Design • Development",
+        "sleeve": "/media/images/0d2f7998cf79c6182a9aaa65c399492e7c370faa-762x1150.webp",
+        "photo": "/media/images/4c0acd2ec6b31df2b4e33975b9aa53b0b7cdcdb7-1125x2000.webp"
+      },
+      "seoDescription": "Pollen, 2025: brand and product design for an agentic platform that turns a company's top customers into social proof, from idea to design partners."
+    }
+  }
+}

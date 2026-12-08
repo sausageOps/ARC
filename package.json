@@ -1,0 +1,27 @@
+{
+  "name": "arc-marumo-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Self-hosted 1:1 reconstruction of Arc ©'26 (arcmarumo.com) with zero external runtime dependencies",
+  "scripts": {
+    "dev": "next dev --hostname 0.0.0.0 --port 3000",
+    "build": "next build",
+    "start": "next start --hostname 0.0.0.0 --port 3000",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^9.1.2",
+    "next": "^15.3.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "sharp": "^0.34.1",
+    "three": "^0.176.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@types/three": "^0.176.0",
+    "typescript": "^5.8.3"
+  }
+}
