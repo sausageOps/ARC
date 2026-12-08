@@ -212,7 +212,7 @@ Carried forward unchanged from the audit verdict (🟡 YELLOW). **CRITICAL: none
 | --- | :---: | --- | --- |
 | B-1 | **HIGH** | **Browser parity never verified** (visual / functional / animation / responsive), and repo docs previously asserted it. | **Phase 2** |
 | B-2 | **HIGH** | **78 of 130 declared image dimensions disagree with the files**; 6 `3200×2400` stills are really `2400×1800`; 70 files upscaled with stale size in filename. | **Phase 3** |
-| B-3 | **HIGH** | `sharp@0.34.5` direct HIGH advisory (+ postcss HIGH, next MODERATE); patch is `sharp ≥0.35.6`. | **Phase 4** |
+| B-3 | ~~**HIGH**~~ **RESOLVED** | `sharp@0.34.5` direct HIGH advisory (+ postcss HIGH, next MODERATE); patch is `sharp ≥0.35.6`. | **Phase 2** ✅ **resolved** — sharp 0.35.6 + postcss override 8.5.34; audit 0/0/0/0 |
 | B-4 | MEDIUM | `npm run lint` broken; no ESLint config | Phase 6 |
 | B-5 | MEDIUM | 2,761-line `globals.css` with 0 comments; thin tokens; cross-page coupling | Phase 7 |
 | B-6 | MEDIUM | 5 files >600 lines (1,253/1,111/1,091/1,076/648) | Phase 7 |
@@ -239,9 +239,9 @@ Carried forward unchanged from the audit verdict (🟡 YELLOW). **CRITICAL: none
 | :---: | --- | :---: | :---: |
 | **0** | Protection, `.gitignore`, doc integrity, baseline | none | No — docs only ✅ **done** |
 | **1** | **Asset integrity & resolution.** Measure every asset; reconcile all `width`/`height` metadata to verified actual dimensions; document genuine resolution shortfalls without upscaling | Medium | `src/data/site-data.json` only ✅ **done** |
-| **2** | **Security and dependency repair.** Upgrade `sharp` to a patched release; re-run `npm audit`; assess the `next` 16 major separately | Medium | `package.json` + lockfile |
+| **2** | **Security and dependency repair.** Upgrade `sharp` to a patched release; re-run `npm audit`; assess the `next` 16 major separately | Medium | `package.json` + lockfile ✅ **done** |
 | **3** | **Developer tooling and automated tests.** ESLint flat config so `npm run lint` works; route smoke tests; CI wiring | Low | Tooling + tests only |
-| **4** | **Configuration and technical cleanup.** `metadataBase`, `robots.txt`/`sitemap.xml`, cache headers, security headers, `<h1>`s, duplicate robots meta, phantom font class, dead code, gradient syntax (W-01), asset encoding hygiene (52 JPEG-in-`.webp` files, U-03), stale filenames (U-02) | Low-Medium | Source + assets, surgical |
+| **4** | **Configuration and technical cleanup.** `metadataBase`, `robots.txt`/`sitemap.xml`, cache headers, security headers, `<h1>`s, duplicate robots meta, phantom font class, dead code, gradient syntax (W-01), asset encoding hygiene (**65** JPEG-in-`.webp` files, U-03 — count corrected in Phase 2, was 52), stale filenames (U-02) | Low-Medium | Source + assets, surgical |
 | **5** | **CSS architecture improvement.** Section-banner `globals.css`, extend design tokens, reduce cross-page coupling | Medium | CSS |
 | **6** | **Component maintainability.** Split the five >600-line components, extract 3D scene sub-modules | Medium-High | Components |
 | **7** | **Browser-based visual and functional verification.** Playwright + Chromium: all routes, 14 viewports, screenshot baseline, console/network capture; close HIGH-01 / U-06 | Low | Tooling + tests only |
@@ -514,7 +514,7 @@ divergence between them. `ac1d89b` is the *earlier* Phase 0 protection point, no
 | 2 | Commit verified with `git rev-parse`; 8b6d0ab vs 1677be3 resolved | ✅ both resolve to `8b6d0ab`; `1677be3` confirmed non-existent |
 | 3 | "70 files, no quality loss" corrected | ✅ withdrawn; pixel-vs-detail-vs-interpolation now distinguished |
 | 4 | "legitimately regenerable" reworded; no extraction performed | ✅ |
-| 5 | 52 JPEG-in-`.webp` files + optimiser behaviour in the register | ✅ U-03 + report §8.1 |
+| 5 | JPEG-in-`.webp` files + optimiser behaviour in the register | ✅ U-03 + report §8.1 (count later corrected 52 → **65**, see §15.4) |
 | 6 | Approved repair sequence restored | ✅ §8 |
 | 7 | Browser parity explicitly UNVERIFIED; no arithmetic-based equivalence claim | ✅ report §10.1 |
 | 8 | No implementation file changed | ✅ verified below |
@@ -530,3 +530,118 @@ $ git diff --stat 8b6d0ab HEAD -- src public package.json package-lock.json
 ```
 
 **Ready for Phase 2 (security and dependency repair).**
+
+---
+
+## 15. PHASE 2 — SECURITY AND DEPENDENCY REPAIR
+
+**Full report:** `PHASE_2_SECURITY_REPAIR_REPORT.md` (9 sections, traceability table in §8).
+
+**Scope discipline:** this phase modified **`package.json` + `package-lock.json` + documentation only**.
+`src/`, `public/`, `next.config.mjs` and `tsconfig.json` are **untouched** — verified in §15.6.
+
+### 15.1 Recovery points after Phase 2
+
+| Tag | Commit | Meaning |
+| --- | --- | --- |
+| `phase0-baseline` | `ac1d89b` | pre-remediation audited state |
+| `phase1-asset-integrity` | `8b6d0ab` | asset dimensions reconciled |
+| **`phase2-pre-dependency-upgrade`** | **`a53844d`** | **new** — dependency tree exactly as audited (sharp 0.34.5, next 15.5.29, postcss 8.4.31 transitive), 3 advisories present |
+
+### 15.2 What was changed
+
+| Package | Before | After | Mechanism |
+| --- | --- | --- | --- |
+| `sharp` | `^0.34.1` → 0.34.5 | **`^0.35.6`** → 0.35.6 | dependency bump |
+| `postcss` | 8.4.31 (exact pin by next) | **8.5.34** | `overrides` |
+| `next` | 15.5.29 | **15.5.29 unchanged** | *deliberately not upgraded* |
+
+Manifest delta: **5 lines** (`sharp` range + `overrides` block). Lockfile: **78 → 80** entries, 26 versions
+changed, 2 added (sharp's optional wasm targets), 0 removed. `lockfileVersion 3` preserved.
+
+**No new dependencies were introduced.** `@emnapi/runtime@1.11.3` was already present and is **unchanged** —
+its version appears in the raw diff only because sharp's optional-dependency block was rewritten.
+
+### 15.3 Why the override, and why it is not reckless
+
+`next@15.5.29` pins `postcss: "8.4.31"` **exactly**; no normal install can lift it. `overrides` is npm's
+supported mechanism for this case. It is compatible because: same major line (8.x), patch-level move
+(8.4.31 → 8.5.34), identical public entry points (`./lib/postcss.js`, `./lib/postcss.mjs`), build-time only,
+and — decisively — **the emitted CSS artefact is byte-identical** to the pre-change build
+(`50087aa9bf35a37f.css`, 48,341 B raw / 10,863 B gzipped, same content hash).
+
+Additionally, `sharp@0.35.6` sits **inside Next's own `optionalDependencies` range** (`^0.34.3 || ^0.35.5`),
+so the sharp upgrade is a combination Next explicitly supports. `npm ls sharp postcss` shows a single
+hoisted copy: `next → sharp@0.35.6 deduped`.
+
+`npm audit fix --force` was **never executed**. No reset, no force-push, no branch switch.
+
+### 15.4 Correction to a prior documentation count
+
+The register recorded **52** JPEG-in-`.webp` files (U-03). Measurement during Phase 2 finds **65**
+(out of 113 `.webp` files on disk: 48 genuine WebP, **65 JPEG bytes**, 0 other). All 65 are referenced in
+`site-data.json` — none are orphans. §8 and §14.4 have been corrected. **No asset was renamed or rewritten**;
+this changes only the **scope estimate for Phase 4** (65 re-encodes, not 52) and the payload saving.
+
+### 15.5 Tests performed in Phase 2
+
+| # | Test | Result |
+| :---: | --- | --- |
+| 1 | `npm audit` after remediation | ✅ **0** info/low/moderate/high/critical |
+| 2 | Per-advisory closure by `semver.satisfies` against installed version | ✅ **7/7 cleared** |
+| 3 | sharp runtime: version, libvips, node, glibc | ✅ 0.35.6 / libvips **8.18.8** / v22.22.3 / glibc 2.36 |
+| 4 | Native binding load | ✅ |
+| 5 | Decode every image in `public/` | ✅ **142 assets** (76 jpeg / 48 webp / 18 png) — **0 errors** |
+| 6 | **JPEG-in-`.webp` decode** | ✅ **65/65** decode as `jpeg` |
+| 7 | Encode WebP / AVIF / JPEG / PNG, then decode output back | ✅ all 4 produce decodable output of the expected format |
+| 8 | SVG rasterise | ✅ png 200×52 |
+| 9 | `npx tsc --noEmit` | ✅ **exit 0** |
+| 10 | Production build (cold, isolated `/tmp/p2build`) | ✅ **exit 0**, 13/13 pages, no new warnings |
+| 11 | Bundle comparison vs Phase 1 | ✅ CSS byte-identical; shared chunks identical; two routes −0.01 kB (reporting noise) |
+| 12 | Optimiser format negotiation (AVIF/WebP/JPEG) | ✅ 200 + correct `Content-Type` for each |
+| 13 | Responsive widths 640–1920 | ✅ 6/6 `200 image/avif`, monotonic |
+| 14 | **All 65 JPEG-in-`.webp` through optimiser** | ✅ **65/65 `200 image/avif`**, 0 failures |
+| 15 | 10 visitor routes | ✅ **10/10 200** (incl. all 7 `/work/*`) |
+| 16 | `/gallery` redirect | ✅ `308 → /news-watch` |
+| 17 | 404s (`/work`, `/work/nope`, `/studio`, `/nope`) | ✅ all 404 + custom page |
+| 18 | Asset references | ✅ **148/148** resolve |
+| 19 | Videos | ✅ **23/23** resolve |
+| 20 | `public/` integrity | ✅ **182 files / 108,604,189 B** unchanged |
+| 21 | `npm ci` from clean dir | ✅ 52 packages, **0 vulnerabilities**, exit 0 |
+| 22 | Dependency tree compare (lockfile-to-lockfile) | ✅ 26 changed / 2 added / 0 removed |
+| 23 | `npm run lint` | ⚠️ exit 1 — **pre-existing B-4**, Phase 3 |
+
+### 15.6 Integrity check
+
+```
+$ git status --porcelain -- src public next.config.mjs tsconfig.json
+(empty — no implementation or asset change)
+
+$ git diff --numstat package.json package-lock.json
+4       1       package.json
+176     136     package-lock.json
+```
+
+`public/` remains **182 files / 108,604,189 bytes**, identical to the Phase 1 tag.
+
+### 15.7 Phase 2 exit criteria
+
+| # | Criterion | Status |
+| :---: | --- | :---: |
+| 1 | Recovery checkpoint created before changes | ✅ `phase2-pre-dependency-upgrade` |
+| 2 | No reset / force-push / branch switch / `audit fix --force` | ✅ |
+| 3 | All advisories investigated from live registry data | ✅ 7 advisories, 3 packages (§2) |
+| 4 | Smallest compatible patches; no majors | ✅ sharp minor, postcss patch, next untouched |
+| 5 | Override justified and technically validated | ✅ §15.3 |
+| 6 | Lockfile consistent + reproducible | ✅ `npm ci` 0 vulns |
+| 7 | sharp verified end-to-end incl. JPEG-in-`.webp` | ✅ 65/65; no asset touched |
+| 8 | Build/route/redirect/404/reference/video regression | ✅ 23 checks (§15.5) |
+| 9 | Fix proven by range evaluation, not install success | ✅ 7/7 via `semver` |
+| 10 | Remaining vulnerabilities reported | ✅ **none** |
+| 11 | Documentation complete | ✅ this section + `PHASE_2_SECURITY_REPAIR_REPORT.md` |
+| 12 | **Stopped before Phase 3** | ✅ |
+
+**Status:** ✅ **COMPLETE — awaiting approval before Phase 3.**
+
+**Not performed in Phase 2:** on-screen visual confirmation (no browser engine) — remains **UNVERIFIED** and
+carried to Phase 7; security headers (Phase 4); ESLint config (Phase 3); any asset re-encoding (Phase 4).
