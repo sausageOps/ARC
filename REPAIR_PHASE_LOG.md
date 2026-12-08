@@ -979,3 +979,75 @@ module-scope write is gone.
 - Phase 7 not started; no CSS, content, asset or dependency changes.
 
 **Status:** ✅ **COMPLETE — awaiting approval before Phase 7.**
+
+---
+
+## Phase 7 — Browser-Based Visual, Functional & Responsive Parity Verification
+
+**Branch:** `arena/f6e634f8-arc`
+**Starting checkpoint:** `phase6-component-architecture` → `e8561d4`
+**Report:** `PHASE_7_BROWSER_PARITY_REPORT.md` (17 sections)
+**Status:** **PARTIALLY VERIFIED** — local browser verification complete and passed;
+comparative visual parity against the original **NOT** verified.
+
+### Preflight outcome
+
+| Capability | Result |
+|---|---|
+| Chromium binary | **none preinstalled**; obtained from `@sparticuz/chromium` npm tarball |
+| Shared libraries | 3 missing (`libnspr4`, `libnss3`, `libnssutil3`); supplied from the package's own `al2023.tar.br` |
+| Browser | Chromium **158.0.8127.0**, headless |
+| WebGL | **WebGL 2.0** via ANGLE → SwiftShader (software raster) |
+| GPU | **none** — no `/dev/dri`, no `nvidia-smi` |
+| Browser → original site | **blocked** (TLS `SSL_ERROR_SYSCALL`; same egress as curl) |
+| `fetch_page` → original site | **works** (separate egress) → DOM text verified |
+| Browser CDNs | unreachable; browser binary came from the permitted npm registry |
+
+### Results
+
+- 10/10 routes 200, `/gallery` → `/news-watch` in-browser
+- **0 page errors, 0 console errors, 0 failed resources, 0 responses ≥ 400** across all routes
+- **140/140 viewport-route combinations with zero horizontal overflow** (14 widths × 10 routes)
+- Content parity: **20/20** RemyShoots strings, **33/33** Profile strings, homepage and ticker match
+- WebGL: 0 shader/Three.js messages, 0 context losses, scenes render correctly
+- Interactions: arrow keys (reversible), wheel, click-to-open, `/gallery` deep link,
+  reduced-motion, preloader completion, 6/6 videos at `readyState 4`, 0 broken images
+- **No external host requests** — no dependency on `arcmarumo.com` or `cdn.sanity.io`
+
+### What could not be done, and why
+
+**Visual parity against the original is unverified.** The sandbox cannot load
+`arcmarumo.com` in a browser. Two third-party CSSDA screenshots of the original were
+obtained and used for *qualitative* comparison only; every structural landmark matched.
+**No pixel-diff, SSIM or similarity score was computed, because no controlled original
+capture exists.** Inventing one was explicitly ruled out.
+
+### Defects
+
+- **D1 (LOW, open)** — at 1920 px the outermost carousel tape overlaps the footer HUD text.
+  Not corrected: the original's carousel is also viewport-scaled and could do the same at
+  that width, and changing `renderOrder`/`z-index`/scale on one unreplicated observation
+  would alter the visual system.
+- **D2 (LOW, open)** — `Enter` opens the centre project only once the page has focus.
+  "Fixing" it would add a document-level key listener, which is a behaviour change.
+- **D3, D4** — investigated and rejected as defects: an `innerText` quirk on Profile
+  (content renders correctly, screenshot-confirmed) and benign lazy-load `ERR_ABORTED`
+  mp4 cancellations (videos reach `readyState 4`).
+
+**No source, CSS, test, asset, content or dependency changes.** Only `.gitignore` was
+modified, to keep the 43 MB of regenerable evidence out of the repository.
+
+### Verification
+
+`npm run verify` → **exit 0** · **79/79 tests** · 0 ESLint errors · 11 warnings (= baseline)
+· build ✓ 15/15 pages · 0 vulnerabilities
+
+### Blocked / deferred
+
+- Comparative visual, animation and real-GPU verification — needs `arcmarumo.com` allow-listed
+  for the sandbox, or reference screenshots of the original at the 14 tested widths.
+- HMR / module-evaluation order after Phase 6 — `next dev` not exercised.
+- Touch gestures, cross-browser, cross-device — no touch device, Chromium only, no GPU.
+
+**Status:** ⚠️ **PARTIALLY VERIFIED — awaiting decision on closing the comparative gap.
+Phase 8 not started.**
