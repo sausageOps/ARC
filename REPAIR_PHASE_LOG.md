@@ -231,20 +231,25 @@ Carried forward unchanged from the audit verdict (🟡 YELLOW). **CRITICAL: none
 
 ## 8. Phase sequence (proposed; each phase requires approval before it starts)
 
+> **Numbering note.** The owner's approved sequence differs from the ordering originally proposed at the end
+> of Phase 0. The table below reflects the **approved** numbering: asset integrity moved to Phase 1 and the
+> browser/parity work to Phase 2. Earlier risk-based reasoning is preserved but renumbered.
+
 | Phase | Scope | Risk | Modifies implementation? |
 | :---: | --- | :---: | :---: |
-| **0** | **Protection, `.gitignore`, doc integrity, baseline** | **none** | **No — docs only** ✅ done |
-| 1 | Establish a real browser harness (Playwright + Chromium) and record baseline screenshots of **all** routes at the 14 viewports, plus console/network capture | Low | Adds dev tooling + test files only |
-| 2 | **Browser parity verification.** Re-run the withdrawn QA matrix; record what actually passes/fails; compare against reference screenshots *if/when the origin is reachable*; update docs with real results | Low | No product code |
-| 3 | **Asset metadata reconciliation.** Correct every `width`/`height` in `site-data.json` to the real file dimensions (or re-export at declared size); normalise filenames; decide on the 8 downscaled stills | Medium | Data + assets |
-| 4 | **Dependency security.** Upgrade `sharp` to ≥0.35.6; re-audit. Assess `next` 16 separately (major, breaking) | Medium | `package.json` + lockfile |
+| **0** | Protection, `.gitignore`, doc integrity, baseline | none | **No — docs only** ✅ **done** |
+| **1** | **Asset integrity & resolution.** Measure every asset; reconcile all `width`/`height` metadata to verified actual dimensions; identify and document genuine resolution shortfalls without upscaling | Medium | `src/data/site-data.json` only ✅ **done** |
+| 2 | **Browser harness + parity verification.** Install Playwright + Chromium, record baseline screenshots of all routes at the 14 viewports, capture console/network, re-run the withdrawn QA matrix, update docs with real results | Low | Tooling + tests only |
+| 3 | **Dependency security.** Upgrade `sharp` to ≥0.35.6; re-audit. Assess `next` 16 separately (major, breaking) | Medium | `package.json` + lockfile |
+| 4 | **Asset encoding hygiene** *(new, from Phase 1 finding U-03)*: 52 files are JPEG data with a `.webp` extension; also the 12 upscaled-vs-honest files and four 4–5 MB PNGs | Medium | Asset files |
 | 5 | **Small correct fixes.** `metadataBase`, `robots.txt`/`sitemap.xml`, cache headers, security headers, `<h1>`s, duplicate robots meta, phantom font class, dead code, gradient syntax (W-01) | Low | Source, surgical |
 | 6 | **Quality gates.** ESLint flat config so `npm run lint` works; minimal route smoke tests; CI | Low | Tooling only |
 | 7 | **Maintainability.** Section-banner the stylesheet, extend design tokens, extract 3D sub-modules, split `ProfileClient` | **High** (visual risk) | Components + CSS |
 | 8 | **Final re-audit** against the 13-dimension scorecard; issue GREEN/YELLOW verdict | Low | No |
 
-**Dependency order:** 1 → 2 must precede 3/5 so regressions are detectable. Phase 7 must be last because it
-is the only phase with genuine visual-regression risk.
+**Dependency order:** Phase 2 (browser harness) should precede Phases 4–7 so visual regressions become
+detectable. Phase 7 must remain last among code phases because it carries the only genuine
+visual-regression risk.
 
 ---
 
@@ -333,3 +338,104 @@ No destructive or credential-dependent test was run.
 
 **Phase 0 complete. No asset correction, dependency upgrade, CSS refactoring or component restructuring was
 performed. Awaiting approval before Phase 1.**
+
+---
+
+## 13. PHASE 1 — ASSET INTEGRITY AND RESOLUTION
+
+**Status:** ✅ **COMPLETE** — awaiting approval before Phase 2.
+**Full detail:** [`PHASE_1_ASSET_REPAIR_REPORT.md`](./PHASE_1_ASSET_REPAIR_REPORT.md)
+
+### 13.1 Recovery points after Phase 1
+
+| Item | Value |
+| --- | --- |
+| Phase 1 start commit | `1cdfbd5` |
+| Phase 0 recovery tag (still valid) | `phase0-baseline` → `ac1d89b` |
+| **Phase 1 end commit** | `1677be3` "Phase 1: reconcile asset dimension metadata…" |
+| **Phase 1 recovery tag** | **`phase1-asset-integrity`** |
+| Files changed | **1** — `src/data/site-data.json` (+ 2 documentation files) |
+| Assets changed | **0** |
+
+### 13.2 What was done
+
+1. Measured **143 raster files** with `sharp`/libvips and **23 videos** via ISO-BMFF `tkhd` box parsing.
+   Zero read errors.
+2. Established the true denominator: **107 distinct raster source files** behind **166 image declarations**
+   (the earlier "130" figure mixed in video records).
+3. Confirmed **78 mismatched files** — **70 upscaled-on-disk** (file larger than declared) and
+   **8 downscaled-on-disk** (file genuinely smaller than declared).
+4. Proved **zero crop change**: aspect-ratio drift across all 78 was ≤ **0.0372 %**; every mismatch is a
+   uniform scale.
+5. Proved the correction is **visually inert by mechanism**: `next/image` uses `fill` in 4/4 usages, and all
+   components consume these numbers as **aspect ratios only** — never as CSS pixel sizes.
+6. Applied **274 numeric edits** (137 `width` + 137 `height`) with a **line-precise** patcher that preserved
+   the file's hand-formatting. Integrity gates: JSON parses, key order identical, **0 non-dimension changes**,
+   diff = 274 insertions / 274 deletions confined to `"width"`/`"height"`.
+7. Verified all **23 video** declarations already correct — 0 changes.
+8. Re-verified: **166/166 raster declarations now match**, 148/148 references resolve, 182 files /
+   108,604,189 bytes unchanged, `tsc --noEmit` exit 0, `next build` exit 0 (13/13 pages), dev + production
+   routes all correct.
+
+### 13.3 Genuine unresolved shortfalls (documented, not papered over)
+
+| ID | Assets | Truth |
+| --- | --- | --- |
+| U-01 | **8 files** — 6 RemyShoots stills (`3200x2400` → 2400×1800), `7e0575be…` (2784×2088 → 2400×1800), `a20844a2…` (3534×1924 → 2400×1307) | Metadata now states the real size. **The pixels were not recovered.** |
+| U-02 | 70 filenames retain stale dimensions | Cosmetic; renaming deferred (70 reference edits, no functional gain) |
+| U-03 | **52 `.webp` files are actually JPEG** (magic `FF D8 FF`; only 29 are true WebP) | **Newly discovered.** They serve correctly (optimiser returns AVIF/WebP as negotiated) but the extension is wrong and direct transfer is inflated |
+| U-04 | 12 files upscaled relative to their honest original dimension | Payload bloat; no re-encode performed |
+
+### 13.4 Originals: availability verdict
+
+| Route to higher resolution | Result |
+| --- | --- |
+| Owner masters in repo | ❌ never present (single commit per asset; no LFS) |
+| `arcmarumo.com` / `cdn.sanity.io` | ❌ unreachable (HTTP `000`) |
+| Re-extract frames from in-repo **3200×2400** video | ⚠️ technically possible — **withheld** pending authorisation + a browser to validate |
+| Upscale 2400×1800 → 3200×2400 | ❌ rejected — would fabricate pixels and falsely imply recovery |
+
+**No asset was resized or re-encoded. No recovery was claimed.**
+
+### 13.5 Tests performed in Phase 1
+
+| # | Test | Result |
+| ---: | --- | :---: |
+| P1-01 | `sharp` metadata sweep, all raster refs | ✅ 107 files, 0 errors |
+| P1-02 | `tkhd` dimension parse, all 23 videos | ✅ 23/23 aspect match |
+| P1-03 | JSON round-trip losslessness probe | ✅ differs only by final newline → line patcher chosen instead |
+| P1-04 | Aspect-ratio drift analysis | ✅ max 0.0372 % |
+| P1-05 | Dry-run integrity gates before write | ✅ 0 non-dimension changes |
+| P1-06 | Line-diff classification | ✅ only `"width"`/`"height"` lines |
+| P1-07 | Post-fix dimension verification | ✅ 166/166 match, 0 mismatch |
+| P1-08 | Reference integrity | ✅ 148/148, 0 missing |
+| P1-09 | `public/` byte + file-count invariance | ✅ 182 files, 108,604,189 B |
+| P1-10 | `tsc --noEmit` | ✅ exit 0 |
+| P1-11 | `next build` (isolated copy) | ✅ exit 0, 13/13 pages |
+| P1-12 | Dev server routes (9) | ✅ 200/308/404 as expected |
+| P1-13 | Production server routes (9) | ✅ 200/308/404 as expected |
+| P1-14 | Image optimiser on a corrected asset | ✅ 200 `image/avif` |
+| P1-15 | Rendered `aspect-ratio` markup check | ✅ correct, visually equivalent |
+
+**Not performed:** on-screen visual comparison (no browser engine) — carried to Phase 2 as U-06.
+
+### 13.6 Phase 1 exit criteria
+
+| # | Criterion | Status |
+| :---: | --- | :---: |
+| 1 | All 78 mismatches individually investigated | ✅ |
+| 2 | Actual dimensions via reliable metadata | ✅ |
+| 3 | `site-data.json` corrected from verified dimensions | ✅ 166/166 match |
+| 4 | Six RemyShoots 2400×1800 stills identified | ✅ named + located |
+| 5 | 70 upscaled files investigated | ✅ characterised |
+| 6 | Higher-res authorized originals availability determined | ✅ none available |
+| 7 | No artificial upscaling / no false recovery claims | ✅ zero resize ops; shortfalls documented |
+| 8 | Filenames, crops, aspect ratios, composition preserved | ✅ 0 renames, ≤0.037 % drift |
+| 9 | All affected references re-checked | ✅ 148/148 |
+| 10 | Asset integrity + production build re-run | ✅ both pass |
+| 11 | Detailed report created | ✅ `PHASE_1_ASSET_REPAIR_REPORT.md` |
+| 12 | Phase log updated | ✅ this section |
+| 13 | Committed as separate recovery checkpoint | ✅ `1677be3` + tag `phase1-asset-integrity` |
+
+**Phase 1 complete. No component, CSS, animation, navigation or architectural change was made. Phases 2+
+not started. Awaiting approval.**
