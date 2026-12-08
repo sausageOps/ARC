@@ -28,10 +28,10 @@ Open `http://localhost:3000` in your browser.
 
 ## Tech Stack
 
-- **Framework**: Next.js `15.5.x` (App Router, Static Site Generation / SSG)
-- **UI Runtime**: React `19.1.0` + TypeScript `5.8.3` (`strict: true`)
-- **3D & Shaders**: Three.js `0.176.0` + `@react-three/fiber` `9.1.2` + custom GLSL vertex/fragment shaders
-- **Image Pipeline**: Local `sharp` (`0.34.1`) with `images.remotePatterns: []` enforced in `next.config.mjs`
+- **Framework**: Next.js `15.5.29` (App Router, Static Site Generation / SSG)
+- **UI Runtime**: React `19.3.1` + TypeScript `5.9.3` (`strict: true`)
+- **3D & Shaders**: Three.js `0.176.0` + `@react-three/fiber` `9.8.2` + custom GLSL vertex/fragment shaders
+- **Image Pipeline**: Local `sharp` (`0.34.5` — *see security note in `08_APPLICATION_HEALTH_AND_SECURITY_AUDIT.md`; a HIGH advisory affects < 0.35.x*) with `images.remotePatterns: []` enforced in `next.config.mjs`
 - **Styling & Fonts**: Exact 2,761-line CRT stylesheet (`src/app/globals.css`) + 4 self-hosted `.woff2` typefaces in `public/fonts/` (`NeueMontreal-Regular`, `PPNeueMontrealMono-Medium`, `Advercase-Regular`, `NeueBit-Bold`)
 - **Content Store**: Local strongly-typed JSON (`src/data/site-data.json` + `src/data/content.ts`) replacing Sanity CDN & Vercel Blob at runtime
 
@@ -64,10 +64,23 @@ Open `http://localhost:3000` in your browser.
 
 ---
 
+## Verification Status
+
+> **Browser parity is UNVERIFIED.** Visual, functional, animation and responsive fidelity have **not** been
+> measured, because no browser engine is available in the audit environment and `https://www.arcmarumo.com/`
+> is unreachable from it. The build, TypeScript compilation, route HTTP behaviour, reference integrity and
+> dependency independence **have** been verified locally.
+>
+> See `10_FINAL_ACCEPTANCE_REPORT.md` for the verdict (**🟡 YELLOW — working but needs improvement**, no
+> critical blockers) and `REPAIR_PHASE_LOG.md` for the remediation plan.
+
+---
+
 ## Documentation Index
 
 - [`ARCHITECTURE.md`](./ARCHITECTURE.md) — Module-by-module mapping, 3D WebGL & GLSL shader pipeline, CRT barrel distortion, and spring physics
-- [`ASSET_MANIFEST.md`](./ASSET_MANIFEST.md) — Complete byte-verified manifest of all 182 self-hosted files in `public/`
-- [`ROUTE_MATRIX.md`](./ROUTE_MATRIX.md) — Complete route, redirect, metadata, and 404 behavior matrix
-- [`PARITY_SCORECARD.md`](./PARITY_SCORECARD.md) — Detailed 1:1 visual, interactive, content, and technical parity scorecard
-- [`QA_REPORT.md`](./QA_REPORT.md) — Clean-cache offline audit, WebGL 3D scene audit, and 14-viewport verification results
+- [`ASSET_MANIFEST.md`](./ASSET_MANIFEST.md) — Manifest of all 182 self-hosted files in `public/` (counts and byte totals re-verified)
+- [`ROUTE_MATRIX.md`](./ROUTE_MATRIX.md) — Route, redirect, metadata, and 404 behavior matrix (local statuses measured; original-site statuses are claimed, not confirmed)
+- [`PARITY_SCORECARD.md`](./PARITY_SCORECARD.md) — Parity scorecard — **corrected**: fidelity dimensions marked UNVERIFIED
+- [`QA_REPORT.md`](./QA_REPORT.md) — QA report — **corrected**: browser-dependent results withdrawn; reproducible results retained
+- [`REPAIR_PHASE_LOG.md`](./REPAIR_PHASE_LOG.md) — Phase 0 protection record, baseline, and phased remediation plan

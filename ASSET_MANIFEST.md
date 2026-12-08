@@ -1,8 +1,12 @@
 # Self-Hosted Asset Manifest
 
-- **Total Verified Local Files**: **182**
-- **Total Disk Size**: **108,604,189 bytes (103.57 MB)**
-- **HTTP Download Status**: **100% HTTP 200 OK**
+- **Total Local Files On Disk**: **182** *(re-verified Phase 0: 182 files, 108,604,189 bytes — exact match)*
+- **Total Disk Size**: **108,604,189 bytes (103.57 MiB)**
+- **Reference Integrity**: **All referenced assets resolve locally** — Phase 0 verified 148/148 data-layer
+  references, 31/31 component references and 8/8 CSS `url()` targets resolve to real files; 0 orphaned
+  files; 0 duplicate files. *(An earlier revision claimed "100% HTTP 200 OK" as a download-verification
+  result; no record of that HTTP sweep exists in the repository, so the claim is restated in terms of what
+  is reproducible.)*
 - **External Runtime Asset Dependencies**: **0** (`next.config.mjs` enforces `images.remotePatterns: []`)
 
 ## Summary by Category
