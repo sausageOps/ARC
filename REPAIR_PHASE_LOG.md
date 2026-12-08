@@ -1051,3 +1051,65 @@ modified, to keep the 43 MB of regenerable evidence out of the repository.
 
 **Status:** ⚠️ **PARTIALLY VERIFIED — awaiting decision on closing the comparative gap.
 Phase 8 not started.**
+
+---
+
+## Phase 8 — Final Master-Copy Acceptance & Independence Audit
+
+**Branch:** `arena/f6e634f8-arc` · **Checkpoint:** `phase8-pre-acceptance` → `a0e809b`
+**Report:** `FINAL_MASTER_COPY_ACCEPTANCE_REPORT.md`
+**Verdict: 🟡 YELLOW** — technically independent and maintainable; comparative visual parity
+unverified; asset rights undocumented.
+
+### Verification only — no implementation
+
+`npm ci` exit 0 · `npm run verify` exit 0 · tsc exit 0 · eslint 0 errors / 11 warnings ·
+**79/79 tests** · build ✓ 15/15 pages · **0 vulnerabilities**
+
+| Check | Result |
+|---|---|
+| 10 visitor routes | **10/10 → 200** |
+| `/gallery` | **308 → 200** at `/news-watch` |
+| `/nope` | **404** (custom CRT screen) |
+| Every `public/` asset over HTTP | **182/182 → 200** |
+| MP4 containers | **19/19 valid** (`ftyp`/`isom`) |
+| 13 recovery tags | all present and resolving |
+
+### Independence — proven by denying all egress
+
+A browser context that **aborts every non-`127.0.0.1` request** was used to load five
+representative routes. All rendered fully: `/` (294 chars, 1 canvas), `/profile` (2,695, 5),
+`/news-watch` (1,180, 1), `/work/remyshoots` (2,453, 2), `/work/pollen` (550, 2).
+**157 requests, 0 external, 0 page errors.** No CMS, no vendor account, no remote assets.
+
+### Additional verified result
+
+**CSP produced 0 violations** in a real browser across `/`, `/profile`, `/news-watch`,
+`/work/remyshoots` (policy still Report-Only; HSTS correctly absent pending HTTPS confirmation).
+
+### Open issues — carried forward, not passed
+
+1. Original/local visual comparison unavailable (`arcmarumo.com` unreachable)
+2. Animation timing parity unavailable
+3. Real-GPU behaviour unverified (SwiftShader only)
+4. Touch and cross-browser unverified
+5. HMR after modularisation untested
+6. **D1** carousel/footer overlap at 1920 — OPEN (LOW)
+7. **D2** Enter-key focus dependency — OPEN (LOW)
+
+Plus **LOW-08**: no documented licence for the 4 commercial typefaces or the mirrored
+photography. This is a rights question no technical check can settle.
+
+**No visual similarity score exists or is claimed.**
+
+### Documentation
+
+Created `FINAL_MASTER_COPY_ACCEPTANCE_REPORT.md`. Updated `README.md` (removed the obsolete
+"no browser engine" claim, corrected the present-tense CSS line count to 2,862, extended the
+index). Added supersession banners to `09`, `10`, `PARITY_SCORECARD` and `QA_REPORT`.
+
+Reports `01`–`09` keep their original numbers deliberately: they are pre-remediation
+snapshots, and rewriting them would falsify the record. A mid-audit attempt to bulk-correct
+them was reverted after it produced the never-true claim "2,862 lines with 0 comments".
+
+**Status:** ✅ **AUDIT COMPLETE — 🟡 YELLOW. No further phase started.**

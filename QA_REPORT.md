@@ -1,5 +1,9 @@
 # Automated & Visual QA Verification Report
 
+> **⚠️ SUPERSEDED (Phase 8).** Browser-dependent results were withdrawn from this report
+> and have since been replaced by real browser evidence in `PHASE_7_BROWSER_PARITY_REPORT.md`.
+> **Current verdict: 🟡 YELLOW.** See `FINAL_MASTER_COPY_ACCEPTANCE_REPORT.md`.
+
 > ## ⚠️ VERIFICATION STATUS — CORRECTED (Phase 0, 2026-12-08)
 >
 > **This document previously reported a full browser-verified QA pass. That verification cannot be

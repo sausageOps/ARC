@@ -1,5 +1,10 @@
 # 1:1 Parity Scorecard (`arcmarumo.com` vs Local Build)
 
+> **⚠️ SUPERSEDED (Phase 8).** Fidelity dimensions below are still UNVERIFIED against the
+> original, but the "no browser" constraint no longer applies. Phase 7 captured real
+> Chromium 158 / WebGL 2.0 evidence for local rendering, responsiveness and interactions.
+> **Current verdict: 🟡 YELLOW.** See `FINAL_MASTER_COPY_ACCEPTANCE_REPORT.md`.
+
 > ## ⚠️ VERIFICATION STATUS — CORRECTED (Phase 0, 2026-12-08)
 >
 > **An earlier revision of this document scored every dimension at 100 % and stated that browser parity had

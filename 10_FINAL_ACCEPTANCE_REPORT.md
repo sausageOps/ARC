@@ -1,5 +1,12 @@
 # 10 — Final Acceptance Report
 
+> **⚠️ SUPERSEDED (Phase 8).** This was the Phase 0-era verdict. Its headline blocker
+> **HIGH-01 ("parity never verified in a browser")** was addressed in Phase 7, which ran
+> a real Chromium 158 + WebGL 2.0 session. Its YELLOW verdict is retained, but for a
+> narrower reason: comparative visual parity against the original is still UNVERIFIED
+> because the environment cannot route to `arcmarumo.com`.
+> **Current verdict: 🟡 YELLOW.** See `FINAL_MASTER_COPY_ACCEPTANCE_REPORT.md`.
+
 **Project:** `arc-marumo-portfolio` — local reconstruction of `https://www.arcmarumo.com/`
 **Audited commit:** `a3b2f87` on `arena/f6e634f8-arc`
 **Audit date:** 2026-12-08

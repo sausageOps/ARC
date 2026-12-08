@@ -1,5 +1,12 @@
 # 09 — Master Copy Scorecard
 
+> **⚠️ SUPERSEDED (Phase 8).** This scorecard is a pre-remediation snapshot. Its
+> "browser unavailable" premise is now obsolete: Phase 7 obtained Chromium 158 with
+> WebGL 2.0 and verified 10/10 routes, 140/140 route-viewport combinations and a clean
+> console/network audit. Comparative parity against the original is still UNVERIFIED.
+> **Current verdict: 🟡 YELLOW.** See `FINAL_MASTER_COPY_ACCEPTANCE_REPORT.md` and
+> `PHASE_7_BROWSER_PARITY_REPORT.md`.
+
 Every score below is tied to evidence gathered in reports 01–08. **Where the evidence does not exist, the
 score is UNKNOWN — not a guess.** Three dimensions are UNKNOWN because this sandbox has no browser engine
 and cannot reach the reference origin (see report 06 §0).
