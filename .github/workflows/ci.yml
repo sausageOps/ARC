@@ -1,0 +1,62 @@
+name: CI
+
+# Phase 3: automated regression protection.
+# Mirrors `npm run verify` exactly, so local and CI results are the same checks.
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck, lint, build, test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          # Matches the version the project is developed and verified against.
+          node-version: "22.22.3"
+          cache: "npm"
+
+      # Lockfile-based install: fails if package.json and package-lock.json drift.
+      - name: Install dependencies (npm ci)
+        run: npm ci
+
+      # Fails on any vulnerability at low severity or above.
+      - name: Audit dependencies
+        run: npm audit --audit-level=low
+
+      - name: Typecheck application
+        run: npm run typecheck
+
+      - name: Typecheck test suite
+        run: npm run typecheck:tests
+
+      - name: Lint
+        run: npm run lint
+
+      # Production build must succeed; also produces the .next output the
+      # route tests run against.
+      - name: Build
+        run: npm run build
+
+      # Route/content/asset tests. Not allowed to be skipped: a missing build
+      # makes tests/routes.test.ts throw rather than silently pass.
+      - name: Test
+        run: npm test

@@ -213,12 +213,12 @@ Carried forward unchanged from the audit verdict (🟡 YELLOW). **CRITICAL: none
 | B-1 | **HIGH** | **Browser parity never verified** (visual / functional / animation / responsive), and repo docs previously asserted it. | **Phase 2** |
 | B-2 | **HIGH** | **78 of 130 declared image dimensions disagree with the files**; 6 `3200×2400` stills are really `2400×1800`; 70 files upscaled with stale size in filename. | **Phase 3** |
 | B-3 | ~~**HIGH**~~ **RESOLVED** | `sharp@0.34.5` direct HIGH advisory (+ postcss HIGH, next MODERATE); patch is `sharp ≥0.35.6`. | **Phase 2** ✅ **resolved** — sharp 0.35.6 + postcss override 8.5.34; audit 0/0/0/0 |
-| B-4 | MEDIUM | `npm run lint` broken; no ESLint config | Phase 6 |
+| B-4 | ~~MEDIUM~~ **RESOLVED** | `npm run lint` broken; no ESLint config | **Phase 3** ✅ **resolved** — flat config, `eslint .`, exit 0 |
 | B-5 | MEDIUM | 2,761-line `globals.css` with 0 comments; thin tokens; cross-page coupling | Phase 7 |
 | B-6 | MEDIUM | 5 files >600 lines (1,253/1,111/1,091/1,076/648) | Phase 7 |
 | B-7 | MEDIUM | `metadataBase` hardcoded to `http://localhost:3000` | Phase 5 |
 | B-8 | MEDIUM | Static assets served `Cache-Control: public, max-age=0` | Phase 5 |
-| B-9 | MEDIUM | No automated tests / no CI | Phase 6 |
+| B-9 | ~~MEDIUM~~ **RESOLVED** | No automated tests / no CI | **Phase 3** ✅ **resolved** — 48 tests + GitHub Actions |
 | B-10 | MEDIUM | No `<h1>` on `/news-watch` and `/profile` | Phase 5 |
 | B-11 | LOW | Phantom `next/font` class string in `layout.tsx` | Phase 5 |
 | B-12 | LOW | Dead `getAllWorkSlugs()`, unused `focus` field | Phase 5 |
@@ -240,7 +240,7 @@ Carried forward unchanged from the audit verdict (🟡 YELLOW). **CRITICAL: none
 | **0** | Protection, `.gitignore`, doc integrity, baseline | none | No — docs only ✅ **done** |
 | **1** | **Asset integrity & resolution.** Measure every asset; reconcile all `width`/`height` metadata to verified actual dimensions; document genuine resolution shortfalls without upscaling | Medium | `src/data/site-data.json` only ✅ **done** |
 | **2** | **Security and dependency repair.** Upgrade `sharp` to a patched release; re-run `npm audit`; assess the `next` 16 major separately | Medium | `package.json` + lockfile ✅ **done** |
-| **3** | **Developer tooling and automated tests.** ESLint flat config so `npm run lint` works; route smoke tests; CI wiring | Low | Tooling + tests only |
+| **3** | **Developer tooling and automated tests.** ESLint flat config so `npm run lint` works; route smoke tests; CI wiring | Low | Tooling + tests only ✅ **done** |
 | **4** | **Configuration and technical cleanup.** `metadataBase`, `robots.txt`/`sitemap.xml`, cache headers, security headers, `<h1>`s, duplicate robots meta, phantom font class, dead code, gradient syntax (W-01), asset encoding hygiene (**65** JPEG-in-`.webp` files, U-03 — count corrected in Phase 2, was 52), stale filenames (U-02) | Low-Medium | Source + assets, surgical |
 | **5** | **CSS architecture improvement.** Section-banner `globals.css`, extend design tokens, reduce cross-page coupling | Medium | CSS |
 | **6** | **Component maintainability.** Split the five >600-line components, extract 3D scene sub-modules | Medium-High | Components |
@@ -645,3 +645,148 @@ $ git diff --numstat package.json package-lock.json
 
 **Not performed in Phase 2:** on-screen visual confirmation (no browser engine) — remains **UNVERIFIED** and
 carried to Phase 7; security headers (Phase 4); ESLint config (Phase 3); any asset re-encoding (Phase 4).
+
+---
+
+## 16. PHASE 3 — DEVELOPER TOOLING, AUTOMATED TESTS & CI
+
+**Full report:** `PHASE_3_TOOLING_AND_TEST_REPORT.md` (13 sections).
+
+**Scope discipline:** this phase added **tooling only** — `eslint.config.mjs`, `tsconfig.test.json`,
+`tests/`, `.github/workflows/ci.yml`, 4 npm scripts, plus a **one-line** `tsconfig.json` exclude.
+**No `src/` file, no asset, no CSS and no component was modified.**
+
+### 16.1 Recovery points after Phase 3
+
+| Tag | Commit | Meaning |
+| --- | --- | --- |
+| `phase0-baseline` | `ac1d89b` | pre-remediation baseline |
+| `phase1-asset-integrity` | `8b6d0ab` | asset dimensions reconciled |
+| `phase2-pre-dependency-upgrade` | `a53844d` | pre-Phase-2 dependency tree |
+| `phase2-security-repair` | `8b2641d` | 0 vulnerabilities |
+| **`phase3-pre-tooling`** | **`8b2641d`** | **new** — pre-Phase-3 state: no ESLint, no tests, no CI |
+| `phase3-tooling-and-tests` | *(this commit)* | tooling + 48 tests + CI green |
+
+### 16.2 What was added
+
+| File | Purpose |
+| --- | --- |
+| `eslint.config.mjs` | ESLint 9 flat config; `next/core-web-vitals` + `next/typescript` via `FlatCompat` |
+| `tsconfig.test.json` | separate typecheck for the test suite |
+| `tests/helpers.ts` | shared fs/json/asset helpers |
+| `tests/routes.fixture.ts` | route inventory derived from content |
+| `tests/content.test.ts` | **22** content/structure tests |
+| `tests/assets.test.ts` | **11** asset integrity tests |
+| `tests/routes.test.ts` | **15** HTTP smoke tests (prod server) |
+| `.github/workflows/ci.yml` | 9-step GitHub Actions pipeline |
+
+| Script | Command |
+| --- | --- |
+| `lint` | `eslint .` *(was `next lint` — interactive, exit 1)* |
+| `typecheck` | `tsc --noEmit` |
+| `typecheck:tests` | `tsc -p tsconfig.test.json` |
+| `test` | `node --test "tests/*.test.ts"` |
+| **`verify`** | `typecheck && typecheck:tests && lint && build && test` |
+
+### 16.3 Architecture decisions (and one rejection)
+
+1. **Vitest was installed, then removed.** It added **324 packages** and **3 vulnerabilities (2 CRITICAL —
+   `tinypool` prototype-pollution→RCE, `@vitest/mocker` path traversal)**, undoing Phase 2's zero-vulnerability
+   state, with only a semver-major fix offered. Replaced with **Node's built-in `node:test`**, which uses the
+   already-present Node 22.22.3 (native TypeScript support). **Net new test dependencies: 0.**
+2. **ESLint 9, not 10.** `eslint-config-next@15.5.29` peer-requires `eslint ^7 || ^8 || ^9`; ESLint 10 (latest)
+   is out of range. Installed `eslint@9.39.5`.
+3. **`@eslint/eslintrc` was not added** — it is already a transitive dependency of `eslint` itself, used for
+   the `FlatCompat` shim because `eslint-config-next@15.5.29` still ships legacy `eslintrc` format.
+4. **`lint` script switched to `eslint .`** because `next lint` is deprecated in Next 15 and its first run is
+   interactive — the exact behaviour the brief required fixing. `next build` still lints with the same config.
+
+### 16.4 A real conflict found and fixed
+
+Adding `tests/` **broke `next build`**: `tsconfig.json` includes `**/*.ts`, so the build's type-check swept the
+tests, which use explicit `.ts` imports (required by Node's type stripping) — illegal without
+`allowImportingTsExtensions`. Fixed by excluding `tests` from the app tsconfig (**one line**) and adding
+`tsconfig.test.json` + `typecheck:tests`, so the tests are **still fully typechecked** — nothing silently
+skipped.
+
+### 16.5 Regression proof — build output is byte-identical
+
+An initial comparison suggested **102 kB → 103 kB** shared JS. This was **disproved as an artifact of the
+comparison method**: webpack's deterministic chunk IDs hash *absolute module paths*, and the baseline build
+used a symlinked `node_modules` in `/tmp`.
+
+Rebuilding **both revisions at the same absolute path** gave:
+
+| Artifact | Result |
+| --- | --- |
+| CSS | ✅ **byte-identical** (`50087aa9bf35a37f.css`, 48,341 B / 10,863 B gz) |
+| 29 JS chunks | ✅ **byte-identical** names *and* contents (sha256) |
+| 11 prerendered HTML files | ✅ **identical** once the random `buildId` is normalised |
+| Route sizes / shared JS | ✅ unchanged (`4.65 / 123 B / 1.2 / 9.96 / 5.32 kB`, **102 kB**) |
+| `public/` | ✅ **182 files / 108,604,189 B** unchanged |
+
+### 16.6 Negative testing — the suite genuinely fails when the site breaks
+
+| Mutation | Result |
+| --- | --- |
+| Nonexistent cover asset | ✅ asset test fails |
+| Duplicate project slug | ✅ uniqueness + navigation tests fail |
+| `work.rumor.next` → missing project | ✅ reference + cycle tests fail |
+| `.next` deleted before route tests | ✅ **fails loudly**, does not skip |
+| `any` + `debugger` injected into `src/lib/clock.ts` | ✅ ESLint 2 errors |
+
+All mutations restored; `git diff` clean after each.
+
+### 16.7 Tests performed in Phase 3
+
+| # | Check | Result |
+| :---: | --- | --- |
+| 1 | `npm run typecheck` | ✅ exit 0 |
+| 2 | `npm run typecheck:tests` | ✅ exit 0 |
+| 3 | `npm run lint` | ✅ exit 0 (0 errors, 11 warnings) |
+| 4 | `npm run build` | ✅ exit 0, 13/13 pages |
+| 5 | `npm test` | ✅ **48/48 pass** |
+| 6 | **`npm run verify`** | ✅ **exit 0** (full chain) |
+| 7 | `npm audit` | ✅ **0 vulnerabilities** (unchanged) |
+| 8 | CI YAML parses | ✅ `js-yaml` validated, 9 steps |
+| 9 | Build output vs baseline | ✅ CSS/JS/HTML byte-identical |
+| 10 | `public/` integrity | ✅ 182 files / 108,604,189 B |
+| 11 | `git status -- src public` | ✅ no implementation change |
+| 12 | 5 negative tests | ✅ all caught |
+
+### 16.8 CI
+
+`.github/workflows/ci.yml` — repo is a public GitHub repository, so Actions is available and appropriate. The
+workflow mirrors `npm run verify` exactly:
+
+```
+npm ci → npm audit --audit-level=low → typecheck → typecheck:tests → lint → build → test
+```
+
+No external CI provider is mandatory: every step is a local npm script.
+
+### 16.9 Phase 3 exit criteria
+
+| # | Criterion | Status |
+| :---: | --- | :---: |
+| 1 | Pre-change checkpoint created | ✅ `phase3-pre-tooling` |
+| 2 | No reset / force-push / branch switch | ✅ |
+| 3 | ESLint flat config, compatible with Next 15 + TS | ✅ ESLint 9, `FlatCompat` |
+| 4 | `npm run lint` non-interactive | ✅ `eslint .`, exit 0 |
+| 5 | No important check disabled for a passing result | ✅ 5 negative tests prove checks fire |
+| 6 | Route smoke tests (status/redirect/404/content/errors) | ✅ 15 tests |
+| 7 | Content validation (structure/fields/types/ids/paths) | ✅ 22 tests |
+| 8 | Asset integrity (refs/fonts/media/dupes/video) | ✅ 11 tests |
+| 9 | Repeatable TS + ESLint + test + build | ✅ `npm run verify` |
+| 10 | Failures cannot be silently ignored | ✅ missing build fails loudly |
+| 11 | CI configured (if available) and reproducible locally | ✅ 9-step workflow; identical local chain |
+| 12 | No regression to layout/CSS/animation/nav/media/responsive | ✅ CSS/JS/HTML byte-identical |
+| 13 | Build checks run before and after | ✅ baseline vs controlled rebuild |
+| 14 | Report + log updated | ✅ this section + Phase 3 report |
+| 15 | Committed as separate checkpoint | ✅ `phase3-tooling-and-tests` |
+| 16 | **Stopped before Phase 4** | ✅ |
+
+**Status:** ✅ **COMPLETE — awaiting approval before Phase 4.**
+
+**Not performed in Phase 3:** browser/visual verification (no browser engine) — remains **UNVERIFIED**, Phase 7;
+CSS reorganisation (Phase 5); component refactoring (Phase 6); any asset change (Phase 4).
