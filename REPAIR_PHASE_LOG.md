@@ -237,19 +237,20 @@ Carried forward unchanged from the audit verdict (🟡 YELLOW). **CRITICAL: none
 
 | Phase | Scope | Risk | Modifies implementation? |
 | :---: | --- | :---: | :---: |
-| **0** | Protection, `.gitignore`, doc integrity, baseline | none | **No — docs only** ✅ **done** |
-| **1** | **Asset integrity & resolution.** Measure every asset; reconcile all `width`/`height` metadata to verified actual dimensions; identify and document genuine resolution shortfalls without upscaling | Medium | `src/data/site-data.json` only ✅ **done** |
-| 2 | **Browser harness + parity verification.** Install Playwright + Chromium, record baseline screenshots of all routes at the 14 viewports, capture console/network, re-run the withdrawn QA matrix, update docs with real results | Low | Tooling + tests only |
-| 3 | **Dependency security.** Upgrade `sharp` to ≥0.35.6; re-audit. Assess `next` 16 separately (major, breaking) | Medium | `package.json` + lockfile |
-| 4 | **Asset encoding hygiene** *(new, from Phase 1 finding U-03)*: 52 files are JPEG data with a `.webp` extension; also the 12 upscaled-vs-honest files and four 4–5 MB PNGs | Medium | Asset files |
-| 5 | **Small correct fixes.** `metadataBase`, `robots.txt`/`sitemap.xml`, cache headers, security headers, `<h1>`s, duplicate robots meta, phantom font class, dead code, gradient syntax (W-01) | Low | Source, surgical |
-| 6 | **Quality gates.** ESLint flat config so `npm run lint` works; minimal route smoke tests; CI | Low | Tooling only |
-| 7 | **Maintainability.** Section-banner the stylesheet, extend design tokens, extract 3D sub-modules, split `ProfileClient` | **High** (visual risk) | Components + CSS |
-| 8 | **Final re-audit** against the 13-dimension scorecard; issue GREEN/YELLOW verdict | Low | No |
+| **0** | Protection, `.gitignore`, doc integrity, baseline | none | No — docs only ✅ **done** |
+| **1** | **Asset integrity & resolution.** Measure every asset; reconcile all `width`/`height` metadata to verified actual dimensions; document genuine resolution shortfalls without upscaling | Medium | `src/data/site-data.json` only ✅ **done** |
+| **2** | **Security and dependency repair.** Upgrade `sharp` to a patched release; re-run `npm audit`; assess the `next` 16 major separately | Medium | `package.json` + lockfile |
+| **3** | **Developer tooling and automated tests.** ESLint flat config so `npm run lint` works; route smoke tests; CI wiring | Low | Tooling + tests only |
+| **4** | **Configuration and technical cleanup.** `metadataBase`, `robots.txt`/`sitemap.xml`, cache headers, security headers, `<h1>`s, duplicate robots meta, phantom font class, dead code, gradient syntax (W-01), asset encoding hygiene (52 JPEG-in-`.webp` files, U-03), stale filenames (U-02) | Low-Medium | Source + assets, surgical |
+| **5** | **CSS architecture improvement.** Section-banner `globals.css`, extend design tokens, reduce cross-page coupling | Medium | CSS |
+| **6** | **Component maintainability.** Split the five >600-line components, extract 3D scene sub-modules | Medium-High | Components |
+| **7** | **Browser-based visual and functional verification.** Playwright + Chromium: all routes, 14 viewports, screenshot baseline, console/network capture; close HIGH-01 / U-06 | Low | Tooling + tests only |
+| **8** | **Final master-copy acceptance.** Re-audit against the 13-dimension scorecard; issue GREEN/YELLOW verdict | Low | No |
 
-**Dependency order:** Phase 2 (browser harness) should precede Phases 4–7 so visual regressions become
-detectable. Phase 7 must remain last among code phases because it carries the only genuine
-visual-regression risk.
+> **Approved sequence (authoritative).** This ordering supersedes the risk-based ordering originally proposed
+> at the end of Phase 0. Phase 7 carries the browser harness, so CSS/component phases (5-6) execute **before**
+> visual verification — meaning any regression they introduce is caught in Phase 7 rather than prevented by
+> it. That trade-off is accepted and recorded here deliberately..
 
 ---
 
@@ -352,7 +353,7 @@ performed. Awaiting approval before Phase 1.**
 | --- | --- |
 | Phase 1 start commit | `1cdfbd5` |
 | Phase 0 recovery tag (still valid) | `phase0-baseline` → `ac1d89b` |
-| **Phase 1 end commit** | `1677be3` "Phase 1: reconcile asset dimension metadata…" |
+| **Phase 1 end commit** | **`8b6d0ab0972c46c83b3e0b7f10fa81bf2e80d277`** — "Phase 1: reconcile asset dimension metadata with verified file dimensions" (verified via `git rev-parse HEAD`) |
 | **Phase 1 recovery tag** | **`phase1-asset-integrity`** |
 | Files changed | **1** — `src/data/site-data.json` (+ 2 documentation files) |
 | Assets changed | **0** |
@@ -415,7 +416,7 @@ performed. Awaiting approval before Phase 1.**
 | P1-12 | Dev server routes (9) | ✅ 200/308/404 as expected |
 | P1-13 | Production server routes (9) | ✅ 200/308/404 as expected |
 | P1-14 | Image optimiser on a corrected asset | ✅ 200 `image/avif` |
-| P1-15 | Rendered `aspect-ratio` markup check | ✅ correct, visually equivalent |
+| P1-15 | Rendered `aspect-ratio` markup check | ✅ markup correct and arithmetically equal to pre-fix ratios. **Visual equivalence UNVERIFIED** (no browser engine) |
 
 **Not performed:** on-screen visual comparison (no browser engine) — carried to Phase 2 as U-06.
 
@@ -435,7 +436,97 @@ performed. Awaiting approval before Phase 1.**
 | 10 | Asset integrity + production build re-run | ✅ both pass |
 | 11 | Detailed report created | ✅ `PHASE_1_ASSET_REPAIR_REPORT.md` |
 | 12 | Phase log updated | ✅ this section |
-| 13 | Committed as separate recovery checkpoint | ✅ `1677be3` + tag `phase1-asset-integrity` |
+| 13 | Committed as separate recovery checkpoint | ✅ **`8b6d0ab`** (`git rev-parse HEAD`) + tag `phase1-asset-integrity` → `git rev-parse phase1-asset-integrity^{commit}` = `8b6d0ab0972c46c83b3e0b7f10fa81bf2e80d277` |
 
 **Phase 1 complete. No component, CSS, animation, navigation or architectural change was made. Phases 2+
 not started. Awaiting approval.**
+
+---
+
+## 14. PHASE 1 — FINAL DOCUMENTATION RECONCILIATION (docs only)
+
+**Date:** 2026-12-08 · **Status:** ✅ complete · **Files touched:** `PHASE_1_ASSET_REPAIR_REPORT.md`,
+`REPAIR_PHASE_LOG.md` — **no implementation file changed.**
+
+### 14.1 Commit-hash inconsistency resolved
+
+An earlier revision of the Phase 1 report cited the checkpoint as `1677be3`. **That object does not exist.**
+
+```
+$ git cat-file -t 1677be3
+fatal: Not a valid object name 1677be3
+
+$ git rev-parse HEAD
+8b6d0ab0972c46c83b3e0b7f10fa81bf2e80d277
+
+$ git rev-parse phase1-asset-integrity^{commit}
+8b6d0ab0972c46c83b3e0b7f10fa81bf2e80d277
+
+$ git rev-parse phase0-baseline^{commit}
+ac1d89bca071441ae28c477fe9e8c201a0f8323e
+```
+
+**Cause:** `1677be3` was written as a forward-looking placeholder before the commit existed and was never
+reconciled. `8b6d0ab` and the tag `phase1-asset-integrity` are the **same commit** — there was never a
+divergence between them. `ac1d89b` is the *earlier* Phase 0 protection point, not the Phase 1 checkpoint.
+
+**Corrected** throughout both Phase 1 documents. All commits and tags preserved; nothing rewritten.
+
+### 14.2 Corrections applied
+
+| # | Correction | Where |
+| ---: | --- | --- |
+| 1 | **Appendix A added** — complete per-file record of all **78** mismatches (filename, declared before, verified actual, classification, genuine source detail, linear scale, corrected metadata) plus a separate table of the **8** genuine resolution losses | `PHASE_1_ASSET_REPAIR_REPORT.md` Appendix A |
+| 2 | `1677be3` → **`8b6d0ab`** with `git rev-parse` evidence | both documents |
+| 3 | **"No quality loss" claim withdrawn.** New §5.1-5.3 distinguishes *actual pixel dimensions* from *genuine source detail* from *interpolation*. The 70 files are a **pre-existing upscaling degradation**, not a no-loss case. Measured detail share 10.1 %-65.0 %; mean linear scale 2.02×, mean 4.41× pixel count | report §5 |
+| 4 | "legitimately regenerable" → **"technically extractable from the in-repository 3200×2400 videos, subject to authorization"**; explicit statement that the frames were not and will not be extracted or modified | report §4.1, §6 |
+| 5 | **U-03 elevated into the outstanding-issue register** with verified optimiser behaviour for 3 samples (direct `452,630 B` / `318,598 B` / `113,057 B` vs optimised AVIF `52,284 B` / `30,397 B` / `12,285 B`); note that direct fetches return `Content-Type: image/webp` for JPEG bytes | report §8.1 |
+| 6 | **Originally approved repair sequence restored** (2 security/deps · 3 tooling/tests · 4 config cleanup · 5 CSS · 6 components · 7 browser verification · 8 acceptance) | this log §8 |
+| 7 | **Browser parity explicitly UNVERIFIED** — new §10.1 separating verified arithmetic from unverified visual equivalence; no visual-equivalence claim anywhere | report §10.1 |
+
+### 14.3 Outstanding technical issue register (carried into Phase 2+)
+
+| ID | Issue | Severity | Phase that addresses it |
+| --- | --- | :---: | :---: |
+| **T-01** | `sharp@0.34.5` — direct HIGH advisory (libvips/libheif/librsvg CVEs); `postcss` HIGH (transitive); `next` MODERATE | **HIGH** | **2** |
+| **T-02** | `npm run lint` non-functional — no ESLint config, exits 1 at interactive prompt | MEDIUM | **3** |
+| **T-03** | No automated tests, no CI | MEDIUM | **3** |
+| **T-04** | `metadataBase` hardcoded to `http://localhost:3000` | MEDIUM | **4** |
+| **T-05** | Static assets served `Cache-Control: public, max-age=0` | MEDIUM | **4** |
+| **T-06** | Missing security headers (CSP, nosniff, Referrer-Policy, frame-ancestors) | LOW-MED | **4** |
+| **T-07** | `robots.txt` / `sitemap.xml` absent | LOW | **4** |
+| **T-08** | No `<h1>` on `/news-watch` and `/profile`; duplicate `<meta name="robots">` on 404 | MEDIUM | **4** |
+| **T-09** | Phantom `next/font` class string in `layout.tsx`; dead `getAllWorkSlugs`; unused `focus` field | LOW | **4** |
+| **T-10** | autoprefixer gradient-syntax warning at `globals.css:1330` (+ webpack cache side-warning) | LOW | **4** |
+| **U-03** | **52 `.webp` files contain JPEG bytes** (only 29 of 81 are true WebP). Content-Type follows the extension, so direct fetches are mislabelled; the `next/image` optimiser decodes correctly and cuts payload 8.7-10.5×. Cost is repository weight + extension honesty, not broken rendering | **MEDIUM** | **4** |
+| **U-01** | 8 assets genuinely below advertised resolution (6 RemyShoots 3200×2400→2400×1800 at 56.3 % detail; 2784×2088→2400×1800; 3534×1924→2400×1307) | **MEDIUM** | **4** (needs authorisation) |
+| **U-02 / U-04** | 70 stale filenames; 12 files upscaled relative to honest detail; four 4-5 MB PNGs | LOW | **4** |
+| **U-06 / HIGH-01** | **Browser parity UNVERIFIED** — no browser engine; visual equivalence inferred only from aspect-ratio arithmetic | **HIGH** | **7** |
+| **U-07** | Font and photography licence provenance undocumented | LOW | out of technical scope |
+| T-11 | 5 components >600 lines (1,253 / 1,111 / 1,091 / 1,076 / 648) | MEDIUM | **6** |
+| T-12 | `globals.css` 2,761 lines, 0 section comments, thin design tokens, cross-page coupling | MEDIUM | **5** |
+
+### 14.4 Reconciliation exit criteria
+
+| # | Criterion | Status |
+| :---: | --- | :---: |
+| 1 | Per-file appendix for all 78 mismatches | ✅ Appendix A (78 rows verified: 70 upscaled / 8 downscaled) |
+| 2 | Commit verified with `git rev-parse`; 8b6d0ab vs 1677be3 resolved | ✅ both resolve to `8b6d0ab`; `1677be3` confirmed non-existent |
+| 3 | "70 files, no quality loss" corrected | ✅ withdrawn; pixel-vs-detail-vs-interpolation now distinguished |
+| 4 | "legitimately regenerable" reworded; no extraction performed | ✅ |
+| 5 | 52 JPEG-in-`.webp` files + optimiser behaviour in the register | ✅ U-03 + report §8.1 |
+| 6 | Approved repair sequence restored | ✅ §8 |
+| 7 | Browser parity explicitly UNVERIFIED; no arithmetic-based equivalence claim | ✅ report §10.1 |
+| 8 | No implementation file changed | ✅ verified below |
+
+### 14.5 Integrity check
+
+```
+$ git status --porcelain            # after reconciliation commit
+(clean)
+
+$ git diff --stat 8b6d0ab HEAD -- src public package.json package-lock.json
+(empty — no implementation change)
+```
+
+**Ready for Phase 2 (security and dependency repair).**
