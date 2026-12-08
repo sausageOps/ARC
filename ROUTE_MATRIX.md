@@ -1,6 +1,15 @@
 # Route, Redirect & Metadata Matrix
 
-All public visitor routes of `https://www.arcmarumo.com/` have been audited and verified against the local Next.js App Router build.
+All public visitor routes of `https://www.arcmarumo.com/` are mapped below against the local Next.js App
+Router build.
+
+> **Corrected (Phase 0, 2026-12-08):** an earlier revision stated these routes had been "verified" against
+> the live original. **No comparison against `arcmarumo.com` was ever recorded, and the origin is not
+> reachable from the audit environment.** The HTTP statuses, redirects, titles and descriptions in the
+> tables below *are* reproducible locally and were re-measured in Phase 0. The **original-site** statuses in
+> the "Build Mode" column are claimed, not independently confirmed — treat them as expectations, not proof
+> of parity. Browser-dependent behaviour (scroll, pointer, 3D, mobile redirect) is **UNVERIFIED**; see
+> `06_VISUAL_AND_FUNCTIONAL_PARITY_AUDIT.md`.
 
 ## 1. Public Routes & Redirects
 

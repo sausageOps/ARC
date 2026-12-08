@@ -146,10 +146,6 @@ export function getWorkSlugs(): string[] {
   return Object.keys(workProjects);
 }
 
-export function getAllWorkSlugs(): string[] {
-  return Object.keys(workProjects);
-}
-
 export function getWorkProject(slug: string): WorkProject | undefined {
   return workProjects[slug];
 }

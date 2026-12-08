@@ -1,0 +1,65 @@
+# ---- Dependencies ----
+node_modules/
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# ---- Next.js build output ----
+.next/
+out/
+build/
+dist/
+
+# ---- TypeScript incremental build info (GENERATED — not source) ----
+# Produced by `tsc --noEmit` while `"incremental": true` is set in tsconfig.json.
+*.tsbuildinfo
+next-env.d.ts.timestamp
+
+# ---- Testing / coverage output ----
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+blob-report/
+.playwright/
+
+# ---- Caches ----
+.eslintcache
+.cache/
+.turbo/
+.swc/
+.vercel/
+
+# ---- Environment files (may contain secrets) ----
+.env
+.env.*
+!.env.example
+!.env.template
+*.pem
+*.key
+
+# ---- Logs ----
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+logs/
+
+# ---- OS / editor noise ----
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# ---- Lockfiles are part of the project (explicitly NOT ignored) ----
+!package-lock.json
+
+# ---- Phase 7 browser evidence (large, regenerable) ----
+.phase7-evidence/

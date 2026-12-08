@@ -4,6 +4,7 @@ import ProjectClient from "@/components/ProjectClient";
 import { ProjectChrome } from "@/components/ProjectChrome";
 import { TvGlass } from "@/components/VhsPrimitives";
 import { getWorkProject, getWorkSlugs } from "@/data/content";
+import { pageMetadata } from "@/lib/metadata";
 
 export const dynamicParams = false;
 
@@ -19,19 +20,12 @@ export async function generateMetadata({
   const { slug } = await params;
   const project = getWorkProject(slug);
   if (!project) return {};
-  const description = project.seoDescription || project.summary;
-  return {
+  const description: string = project.seoDescription || project.summary || "";
+  return pageMetadata({
+    path: `/work/${slug}`,
     title: project.title,
     description,
-    openGraph: {
-      title: `${project.title} — Arc ©'26`,
-      description,
-    },
-    twitter: {
-      title: `${project.title} — Arc ©'26`,
-      description,
-    },
-  };
+  });
 }
 
 export default async function WorkProjectPage({
