@@ -242,7 +242,7 @@ Carried forward unchanged from the audit verdict (🟡 YELLOW). **CRITICAL: none
 | **2** | **Security and dependency repair.** Upgrade `sharp` to a patched release; re-run `npm audit`; assess the `next` 16 major separately | Medium | `package.json` + lockfile ✅ **done** |
 | **3** | **Developer tooling and automated tests.** ESLint flat config so `npm run lint` works; route smoke tests; CI wiring | Low | Tooling + tests only ✅ **done** |
 | **4** | **Configuration and technical cleanup.** `metadataBase`, `robots.txt`/`sitemap.xml`, cache headers, security headers, `<h1>`s, duplicate robots meta, phantom font class, dead code, gradient syntax (W-01), asset encoding hygiene (**65** JPEG-in-`.webp` files, U-03 — count corrected in Phase 2, was 52), stale filenames (U-02) | Low-Medium | Source + assets, surgical ✅ **done** |
-| **5** | **CSS architecture improvement.** Section-banner `globals.css`, extend design tokens, reduce cross-page coupling | Medium | CSS |
+| **5** | **CSS architecture improvement.** Section-banner `globals.css`, extend design tokens, reduce cross-page coupling | Medium | CSS ✅ **done** |
 | **6** | **Component maintainability.** Split the five >600-line components, extract 3D scene sub-modules | Medium-High | Components |
 | **7** | **Browser-based visual and functional verification.** Playwright + Chromium: all routes, 14 viewports, screenshot baseline, console/network capture; close HIGH-01 / U-06 | Low | Tooling + tests only |
 | **8** | **Final master-copy acceptance.** Re-audit against the 13-dimension scorecard; issue GREEN/YELLOW verdict | Low | No |
@@ -835,3 +835,56 @@ CSS reorganisation (Phase 5); component refactoring (Phase 6); any asset change 
 - U-01 upscaling and the four 4-5 MB PNGs — need authorisation, untouched
 
 **Status:** ✅ **COMPLETE — awaiting approval before Phase 5.**
+
+---
+
+## Phase 5 — CSS Architecture Improvement & Design Token System
+
+**Branch:** `arena/f6e634f8-arc` · **Start commit:** `d330c53` · **Checkpoint:** `phase5-pre-css-refactor`
+**Baseline `globals.css`:** `sha256 981609b942b6109f12c38a6acc83569b94c1435eac33a10e0c04d812bbc04c59`
+
+### Delivered
+
+| Item | Result |
+| --- | --- |
+| Annotated the stylesheet | **0 → 18 section banners**; 2,761 → 2,862 lines, all growth from comments/tokens |
+| Cascade preserved | **463/463 rules**, identical selector order — **no rule, at-rule or keyframe moved** |
+| Keyframes | **23/23**, byte-identical bodies, names and order |
+| Media queries | **22/22**, 9/9 distinct breakpoints, identical order |
+| Tokens | **7 added** (`--text-strong`, `--text-muted`, `--surface`, `--leading-tight`, `--tracking-tight`, `--ease-out-expo`, `--motion-off`), each resolving to its exact original literal |
+| Declarations consolidated | **74** |
+| Original tokens | **9/9** byte-identical, original order intact |
+| Emitted-CSS equivalence | **1,616/1,616** (selector, media context, declaration) triples identical |
+| Docs | `CSS_ARCHITECTURE.md`, `CSS_TOKEN_INVENTORY.md` created |
+| Tests | **67 → 79** (new `tests/css.test.ts`, 12 structural guards) |
+
+### Verification
+
+`npm run verify` → **exit 0** · **79/79 tests** · 0 vulnerabilities · 13/13 build · 11 pre-existing warnings
+10/10 routes 200 · `/gallery` 308 · 4/4 fonts · 8 `@font-face` · 182 files / 108,604,189 B unchanged
+
+### Bugs found and fixed during the phase
+
+1. A blind substitution made `--ease-out-expo` **reference itself**, which would have
+   silently collapsed every eased transition to `ease`. Caught before build; a
+   permanent test guard now detects this class of error.
+2. A first banner-insertion pass used **line numbers** and misplaced comments inside
+   rules. Detected by re-parsing; the file was restored from the verified baseline and
+   redone with **AST node insertion**.
+
+### Deliberately not done
+
+- **4 unused original tokens** (`--brand`, `--gray-200`, `--body`, `--label`) preserved
+  rather than removed — pre-existing, and removing them is a separate decision.
+- **Reordering / regrouping** of any kind — forbidden by the cascade rule.
+- **Separate sections** for 3D/HUD, lightbox, loading and accessibility — they are
+  interleaved with their components and could not be extracted without moving rules.
+- **CSS Modules / Tailwind / preprocessor** — none introduced; still one stylesheet.
+
+### Not performed / deferred
+
+- **Browser and computed-style verification — UNVERIFIED** (no browser engine); Phase 7.
+- Screenshot comparison — not claimed.
+- Large component refactoring, content changes, asset changes, dependency changes — none.
+
+**Status:** ✅ **COMPLETE — awaiting approval before Phase 6.**
