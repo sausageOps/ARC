@@ -1,15 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import ViewTransitions from "@/components/ViewTransitions";
+import { SITE_NAME, DEFAULT_DESCRIPTION, OG_IMAGE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-const SITE_NAME = "Arc ©'26";
-const DEFAULT_DESCRIPTION =
-  "Arc: a multi-disciplinary designer and Awwwards Juror with over 7 years of experience crafting digital products for agencies, studios and startups.";
-const OG_ALT =
-  "The Arc site on an old white CRT monitor: the home page's VHS tapes, RemyShoots in the middle.";
-
 export const metadata: Metadata = {
-  metadataBase: new URL("http://localhost:3000"),
+  // Canonical origin from NEXT_PUBLIC_SITE_URL (see src/lib/site.ts).
+  // Falls back to localhost in development only; never assumed in production.
+  metadataBase: SITE_URL,
   title: {
     default: SITE_NAME,
     template: `%s — ${SITE_NAME}`,
@@ -34,27 +31,13 @@ export const metadata: Metadata = {
     description: DEFAULT_DESCRIPTION,
     siteName: SITE_NAME,
     type: "website",
-    images: [
-      {
-        url: "/og.jpg",
-        width: 1200,
-        height: 630,
-        alt: OG_ALT,
-      },
-    ],
+    images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: SITE_NAME,
     description: DEFAULT_DESCRIPTION,
-    images: [
-      {
-        url: "/og.jpg",
-        width: 1200,
-        height: 630,
-        alt: OG_ALT,
-      },
-    ],
+    images: [OG_IMAGE],
   },
 };
 

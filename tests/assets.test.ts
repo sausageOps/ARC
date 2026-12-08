@@ -114,10 +114,27 @@ test("no missing media: every video referenced exists and is non-trivial", () =>
   ];
   const unique = [...new Set(videos)];
   assert.ok(unique.length > 0, "expected video references");
+  // Videos live in two places: /media/videos (studio reels) and
+  // /work/<slug> (project-specific clips). Both must resolve.
+  const inMedia = unique.filter((v) => v.startsWith("/media/videos/"));
+  const inWork = unique.filter((v) => v.startsWith("/work/"));
+  assert.ok(inMedia.length >= 19, `expected >=19 reel videos, got ${inMedia.length}`);
+  assert.ok(inWork.length >= 4, `expected >=4 project videos, got ${inWork.length}`);
+
   for (const v of unique) {
     assert.ok(fileExists(v), `missing video: ${v}`);
     const size = statSync(join(PUBLIC_DIR, v.slice(1))).size;
     assert.ok(size > 1024, `video suspiciously small (${size} B): ${v}`);
+  }
+});
+
+test("every video reference resolves (23 references across both directories)", () => {
+  // 19 unique studio reels + 4 project clips = 23 referenced videos.
+  const data = loadSiteData();
+  const strings = collectStrings(data).filter((s) => /\.(mp4|webm)$/i.test(s));
+  assert.equal(strings.length, 23, `expected 23 video references, got ${strings.length}`);
+  for (const v of strings) {
+    assert.ok(fileExists(v), `video reference does not resolve: ${v}`);
   }
 });
 

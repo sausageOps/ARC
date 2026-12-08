@@ -7,10 +7,10 @@ export const metadata: Metadata = {
     absolute: "404 — Arc ©'26",
   },
   description: "This page isn't on the tape. Head back to Arc's selected work.",
-  robots: {
-    index: false,
-    follow: false,
-  },
+  // No explicit `robots` here on purpose: Next.js already emits
+  // `<meta name="robots" content="noindex">` for not-found responses.
+  // Declaring robots at this level produced a SECOND robots tag, so the
+  // override was removed rather than duplicating the directive.
 };
 
 export default function NotFound() {

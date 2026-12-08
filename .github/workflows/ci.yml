@@ -1,7 +1,9 @@
 name: CI
 
-# Phase 3: automated regression protection.
-# Mirrors `npm run verify` exactly, so local and CI results are the same checks.
+# Phase 4: ONE shared verification gate.
+# CI runs `npm run verify` — the exact same command a developer runs locally.
+# The audit, typechecks, lint, build and tests are all steps of that script,
+# so they cannot drift apart and the audit is never run twice.
 
 on:
   push:
@@ -19,7 +21,7 @@ permissions:
 
 jobs:
   verify:
-    name: Typecheck, lint, build, test
+    name: npm run verify
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -35,28 +37,11 @@ jobs:
           cache: "npm"
 
       # Lockfile-based install: fails if package.json and package-lock.json drift.
+      # The audit is NOT a separate step here — it is part of `npm run verify`.
       - name: Install dependencies (npm ci)
         run: npm ci
 
-      # Fails on any vulnerability at low severity or above.
-      - name: Audit dependencies
-        run: npm audit --audit-level=low
-
-      - name: Typecheck application
-        run: npm run typecheck
-
-      - name: Typecheck test suite
-        run: npm run typecheck:tests
-
-      - name: Lint
-        run: npm run lint
-
-      # Production build must succeed; also produces the .next output the
-      # route tests run against.
-      - name: Build
-        run: npm run build
-
-      # Route/content/asset tests. Not allowed to be skipped: a missing build
-      # makes tests/routes.test.ts throw rather than silently pass.
-      - name: Test
-        run: npm test
+      # Single source of truth: audit -> typecheck -> typecheck:tests -> lint
+      # -> build -> test. Identical to the local command.
+      - name: Verify (shared gate)
+        run: npm run verify

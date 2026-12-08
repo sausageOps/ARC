@@ -216,15 +216,15 @@ Carried forward unchanged from the audit verdict (🟡 YELLOW). **CRITICAL: none
 | B-4 | ~~MEDIUM~~ **RESOLVED** | `npm run lint` broken; no ESLint config | **Phase 3** ✅ **resolved** — flat config, `eslint .`, exit 0 |
 | B-5 | MEDIUM | 2,761-line `globals.css` with 0 comments; thin tokens; cross-page coupling | Phase 7 |
 | B-6 | MEDIUM | 5 files >600 lines (1,253/1,111/1,091/1,076/648) | Phase 7 |
-| B-7 | MEDIUM | `metadataBase` hardcoded to `http://localhost:3000` | Phase 5 |
-| B-8 | MEDIUM | Static assets served `Cache-Control: public, max-age=0` | Phase 5 |
+| B-7 | ~~MEDIUM~~ **RESOLVED** | `metadataBase` hardcoded to `http://localhost:3000` | **Phase 4** ✅ configurable via `NEXT_PUBLIC_SITE_URL` |
+| B-8 | ~~MEDIUM~~ **RESOLVED** | Static assets served `Cache-Control: public, max-age=0` | **Phase 4** ✅ 3-class cache policy |
 | B-9 | ~~MEDIUM~~ **RESOLVED** | No automated tests / no CI | **Phase 3** ✅ **resolved** — 48 tests + GitHub Actions |
-| B-10 | MEDIUM | No `<h1>` on `/news-watch` and `/profile` | Phase 5 |
-| B-11 | LOW | Phantom `next/font` class string in `layout.tsx` | Phase 5 |
-| B-12 | LOW | Dead `getAllWorkSlugs()`, unused `focus` field | Phase 5 |
-| B-13 | LOW | `robots.txt` / `sitemap.xml` missing | Phase 5 |
-| B-14 | LOW | Duplicate `<meta name="robots">` on 404 | Phase 5 |
-| B-15 | LOW | Missing security headers (CSP, nosniff, Referrer-Policy, frame-ancestors) | Phase 5 |
+| B-10 | ~~MEDIUM~~ **RESOLVED** | No `<h1>` on `/news-watch` and `/profile` | **Phase 4** ✅ sr-only h1 added |
+| B-11 | **WITHDRAWN — FALSE** | Phantom `next/font` class string in `layout.tsx` | **Phase 4** ❌ classes are load-bearing (define `--font-*`); kept |
+| B-12 | ~~LOW~~ **PART RESOLVED** | Dead `getAllWorkSlugs()`, unused `focus` field | **Phase 4** ✅ `getAllWorkSlugs` removed; `focus` deferred (3D usage) |
+| B-13 | ~~LOW~~ **RESOLVED** | `robots.txt` / `sitemap.xml` missing | **Phase 4** ✅ both implemented |
+| B-14 | ~~LOW~~ **RESOLVED** | Duplicate `<meta name="robots">` on 404 | **Phase 4** ✅ single noindex |
+| B-15 | ~~LOW~~ **RESOLVED** | Missing security headers (CSP, nosniff, Referrer-Policy, frame-ancestors) | **Phase 4** ✅ 5 headers + report-only CSP |
 | B-16 | LOW | Media/font licence provenance undocumented | Phase 8 (non-technical) |
 
 ---
@@ -241,7 +241,7 @@ Carried forward unchanged from the audit verdict (🟡 YELLOW). **CRITICAL: none
 | **1** | **Asset integrity & resolution.** Measure every asset; reconcile all `width`/`height` metadata to verified actual dimensions; document genuine resolution shortfalls without upscaling | Medium | `src/data/site-data.json` only ✅ **done** |
 | **2** | **Security and dependency repair.** Upgrade `sharp` to a patched release; re-run `npm audit`; assess the `next` 16 major separately | Medium | `package.json` + lockfile ✅ **done** |
 | **3** | **Developer tooling and automated tests.** ESLint flat config so `npm run lint` works; route smoke tests; CI wiring | Low | Tooling + tests only ✅ **done** |
-| **4** | **Configuration and technical cleanup.** `metadataBase`, `robots.txt`/`sitemap.xml`, cache headers, security headers, `<h1>`s, duplicate robots meta, phantom font class, dead code, gradient syntax (W-01), asset encoding hygiene (**65** JPEG-in-`.webp` files, U-03 — count corrected in Phase 2, was 52), stale filenames (U-02) | Low-Medium | Source + assets, surgical |
+| **4** | **Configuration and technical cleanup.** `metadataBase`, `robots.txt`/`sitemap.xml`, cache headers, security headers, `<h1>`s, duplicate robots meta, phantom font class, dead code, gradient syntax (W-01), asset encoding hygiene (**65** JPEG-in-`.webp` files, U-03 — count corrected in Phase 2, was 52), stale filenames (U-02) | Low-Medium | Source + assets, surgical ✅ **done** |
 | **5** | **CSS architecture improvement.** Section-banner `globals.css`, extend design tokens, reduce cross-page coupling | Medium | CSS |
 | **6** | **Component maintainability.** Split the five >600-line components, extract 3D scene sub-modules | Medium-High | Components |
 | **7** | **Browser-based visual and functional verification.** Playwright + Chromium: all routes, 14 viewports, screenshot baseline, console/network capture; close HIGH-01 / U-06 | Low | Tooling + tests only |
@@ -491,16 +491,16 @@ divergence between them. `ac1d89b` is the *earlier* Phase 0 protection point, no
 | **T-01** | `sharp@0.34.5` — direct HIGH advisory (libvips/libheif/librsvg CVEs); `postcss` HIGH (transitive); `next` MODERATE | **HIGH** | **2** |
 | **T-02** | `npm run lint` non-functional — no ESLint config, exits 1 at interactive prompt | MEDIUM | **3** |
 | **T-03** | No automated tests, no CI | MEDIUM | **3** |
-| **T-04** | `metadataBase` hardcoded to `http://localhost:3000` | MEDIUM | **4** |
-| **T-05** | Static assets served `Cache-Control: public, max-age=0` | MEDIUM | **4** |
-| **T-06** | Missing security headers (CSP, nosniff, Referrer-Policy, frame-ancestors) | LOW-MED | **4** |
-| **T-07** | `robots.txt` / `sitemap.xml` absent | LOW | **4** |
-| **T-08** | No `<h1>` on `/news-watch` and `/profile`; duplicate `<meta name="robots">` on 404 | MEDIUM | **4** |
-| **T-09** | Phantom `next/font` class string in `layout.tsx`; dead `getAllWorkSlugs`; unused `focus` field | LOW | **4** |
-| **T-10** | autoprefixer gradient-syntax warning at `globals.css:1330` (+ webpack cache side-warning) | LOW | **4** |
-| **U-03** | **52 `.webp` files contain JPEG bytes** (only 29 of 81 are true WebP). Content-Type follows the extension, so direct fetches are mislabelled; the `next/image` optimiser decodes correctly and cuts payload 8.7-10.5×. Cost is repository weight + extension honesty, not broken rendering | **MEDIUM** | **4** |
+| **T-04** | `metadataBase` hardcoded to `http://localhost:3000` | MEDIUM | **4** ✅ resolved |
+| **T-05** | Static assets served `Cache-Control: public, max-age=0` | MEDIUM | **4** ✅ resolved |
+| **T-06** | Missing security headers (CSP, nosniff, Referrer-Policy, frame-ancestors) | LOW-MED | **4** ✅ resolved (CSP report-only) |
+| **T-07** | `robots.txt` / `sitemap.xml` absent | LOW | **4** ✅ resolved |
+| **T-08** | No `<h1>` on `/news-watch` and `/profile`; duplicate `<meta name="robots">` on 404 | MEDIUM | **4** ✅ resolved |
+| **T-09** | Phantom `next/font` class string in `layout.tsx`; dead `getAllWorkSlugs`; unused `focus` field | LOW | **4** — font claim **withdrawn (false)**; `getAllWorkSlugs` removed; `focus` deferred |
+| **T-10** | autoprefixer gradient-syntax warning at `globals.css:1330` (+ webpack cache side-warning) | LOW | **4** ✅ both gone, plus latent 55% stop bug fixed |
+| **U-03** | ~~52~~ **65** `.webp` files contain JPEG bytes (only 29 of 81 are true WebP). Content-Type follows the extension, so direct fetches are mislabelled; the `next/image` optimiser decodes correctly and cuts payload 8.7-10.5×. Cost is repository weight + extension honesty, not broken rendering | **MEDIUM** | **4** ✅ all 65 renamed, byte-identical |
 | **U-01** | 8 assets genuinely below advertised resolution (6 RemyShoots 3200×2400→2400×1800 at 56.3 % detail; 2784×2088→2400×1800; 3534×1924→2400×1307) | **MEDIUM** | **4** (needs authorisation) |
-| **U-02 / U-04** | 70 stale filenames; 12 files upscaled relative to honest detail; four 4-5 MB PNGs | LOW | **4** |
+| **U-02 / U-04** | ~~70~~ **91** stale filenames (measured: **0 of 91** matched); 12 files upscaled relative to honest detail; four 4-5 MB PNGs | LOW | **4** ✅ 91 renamed, byte-identical; upscaling/PNG size deferred |
 | **U-06 / HIGH-01** | **Browser parity UNVERIFIED** — no browser engine; visual equivalence inferred only from aspect-ratio arithmetic | **HIGH** | **7** |
 | **U-07** | Font and photography licence provenance undocumented | LOW | out of technical scope |
 | T-11 | 5 components >600 lines (1,253 / 1,111 / 1,091 / 1,076 / 648) | MEDIUM | **6** |
@@ -790,3 +790,48 @@ No external CI provider is mandatory: every step is a local npm script.
 
 **Not performed in Phase 3:** browser/visual verification (no browser engine) — remains **UNVERIFIED**, Phase 7;
 CSS reorganisation (Phase 5); component refactoring (Phase 6); any asset change (Phase 4).
+
+---
+
+## Phase 4 — Configuration and Technical Cleanup
+
+**Branch:** `arena/f6e634f8-arc` · **Start commit:** `763b0d0` · **Checkpoint:** `phase4-pre-cleanup`
+
+### Delivered
+
+| Item | Result |
+| --- | --- |
+| §1.1 single shared gate | `verify` now runs `npm run audit` first; CI runs `npm ci` → `npm run verify` only. Audit appears **once**. |
+| Site identity | `src/lib/site.ts` owns name/description/OG image/origin; `metadataBase` no longer hardcoded |
+| Canonical URL | `NEXT_PUBLIC_SITE_URL` → Vercel vars → **dev-only** localhost; localhost never advertised in robots/sitemap |
+| SEO | 10/10 routes: unique title, description, `rel=canonical`, `og:url`, `og:image` |
+| `robots.txt` | metadata route; allows all, blocks nothing, sitemap line only when origin configured |
+| `sitemap.xml` | 10 URLs (3 static + 7 projects), XML-validated, excludes `/gallery` + 404 |
+| Security headers | `nosniff`, `strict-origin-when-cross-origin`, `Permissions-Policy`, `X-Frame-Options`, **CSP Report-Only** |
+| Cache policy | immutable for `_next/static` + `_next/image`; 1 day + SWR for stable-name assets; `max-age=0` for HTML |
+| Accessibility | exactly **one** `h1` on all 10 visitor routes (2 added as `sr-only`) |
+| W-01 / W-02 | fixed at `globals.css:1330`; **both gone**; also fixed a latent bug where the `55%` stop emitted as `0` |
+| §9 assets | **65** `.webp`→`.jpg` + **91** dimension renames — **156 pure `R100` renames, 0 bytes altered** |
+| Dead code | `getAllWorkSlugs()` removed (proven unreferenced) |
+
+### Verification
+
+`npm run verify` → **exit 0** · **66/66 tests** · 0 vulnerabilities · 13/13 build · 11 warnings (pre-existing `<img>` advisories)
+10/10 routes 200 · `/gallery` 308 · 4 404s correct · 148/148 data refs · 23/23 videos · 4/4 fonts · 182 files / 108,604,189 B unchanged
+
+### Corrections to earlier documents
+
+- **LOW-01 / B-11 is FALSE** and is withdrawn: the four `next/font` classes **do** exist and **define** `--font-*`, consumed by 16 `var()` uses. Removing them would drop fonts to fallbacks.
+- **U-02 count corrected 70 → 91** (measured; **0 of 91** matched their real dimensions).
+- **§1.1 Phase 3 claim corrected:** CI and `verify` were **not** identical; the audit was a separate CI step.
+
+### Not performed / deferred
+
+- CSP **promotion to enforcing** — needs a browser (Phase 7)
+- **HSTS** — not enabled; no confirmed HTTPS production domain, so enabling it would be reckless
+- `focus` field removal — consumed by `HomeClient`/`TapeDeck3D` (3D, out of scope)
+- GitHub Actions run — **not observed**, therefore **not verified**
+- **Browser/visual verification — UNVERIFIED** (no browser engine); Phase 7
+- U-01 upscaling and the four 4-5 MB PNGs — need authorisation, untouched
+
+**Status:** ✅ **COMPLETE — awaiting approval before Phase 5.**

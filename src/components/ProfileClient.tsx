@@ -1046,6 +1046,10 @@ export default function ProfileClient({ about }: { about: AboutData }) {
 
   return (
     <section ref={sectionRef} className="vhs-about" aria-label="Profile">
+      {/* Primary heading. The visible layout is a run of [bracketed] credit
+          columns (h2), so the page title is announced visually-hidden rather
+          than adding a heading that would change the composition. */}
+      <h1 className="sr-only">Profile</h1>
       <div className="vhs-about-text">
         <div ref={reelRef} className="vhs-about-reel">
           {Array.from({ length: 3 }, (_, copyIdx) => (
