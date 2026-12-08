@@ -60,3 +60,6 @@ desktop.ini
 
 # ---- Lockfiles are part of the project (explicitly NOT ignored) ----
 !package-lock.json
+
+# ---- Phase 7 browser evidence (large, regenerable) ----
+.phase7-evidence/
