@@ -888,3 +888,94 @@ CSS reorganisation (Phase 5); component refactoring (Phase 6); any asset change 
 - Large component refactoring, content changes, asset changes, dependency changes — none.
 
 **Status:** ✅ **COMPLETE — awaiting approval before Phase 6.**
+
+---
+
+## Phase 6 — Component Architecture, Modularisation and Maintainability
+
+**Branch:** `arena/f6e634f8-arc`
+**Recovery checkpoint:** `phase6-pre-component-refactor` → `210820f`
+**Commits:** `37a94d6` (ProfileClient) · `dcd6153` (ClearTape) · `80f9952` (TapeDeck3D) · `33fa339` (NewsWatchScene3D)
+**Report:** `PHASE_6_COMPONENT_MAINTAINABILITY_REPORT.md` (15 sections)
+**Plan:** `PHASE_6_COMPONENT_ARCHITECTURE_PLAN.md`
+
+### Scope
+
+Structural modularisation of the four largest client components with no change in
+observable behaviour. No redesign, no rewrite, no animation reimplementation, no
+CSS change, no content or asset change, no dependency change.
+
+### Result
+
+| Component | Before | After |
+|---|---|---|
+| `ProfileClient.tsx` | 1080 | **249** |
+| `ClearTape.tsx` | 1253 | **183** |
+| `TapeDeck3D.tsx` | 1091 | **69** |
+| `NewsWatchScene3D.tsx` | 1111 | **71** |
+| `ProjectClient.tsx` | 648 | **648 (unchanged, justified)** |
+
+26 new modules across `components/profile/`, `components/three/clear-tape/`,
+`components/three/tape-deck/` and `components/three/news-watch/`.
+
+### Verification
+
+`npm run verify` → **exit 0** · **79/79 tests** (unchanged) · 0 errors · 11 warnings (= baseline) · 0 vulnerabilities
+`npm run build` → **exit 0** · 15/15 static pages
+10/10 visitor routes **200** · `/gallery` **308** · 4/4 fonts 200
+CSS **49,377 B byte-identical to Phase 5** · `globals.css` untouched · `public/` untouched
+Shader sources byte-identical (`BAND_VERT` sha256 `2aff2072…`, `BAND_FRAG` `6eef8931…`, `curvedCardVertex`)
+`useFrame` preserved: TapeDeck 4 · NewsWatch 5 · ClearTape 1, same components, same order
+All 16 module-level GPU/state caches have exactly one declaration each
+
+### Bugs found and fixed during the phase
+
+1. **Duplicate module-level state across split files** (TapeDeck3D). Slice boundaries
+   bled across block separators, leaving `mgrProgress`/`mgrBaseline`/`mgrSubs`/
+   `mgrBound` declared in both `types.ts` and `loaders.ts`, and the three texture
+   caches in both `loaders.ts` and `textures.ts`. **TypeScript accepted every copy**
+   because each was independently valid; at runtime this would have meant two live
+   progress managers and textures built twice. Found by grepping declarations, not by
+   the compiler. Every extraction since re-ran the same grep.
+2. **Duplicate GPU caches** (ClearTape) — the same failure mode, `cachedCore` and
+   `cachedOuterMats` left in both `geometry.ts` and `cassette.ts`. Caught before commit.
+3. **Import cycle avoided** (NewsWatch) — `TitleArt` initially landed in
+   `EquatorialBand.tsx` while `NewsWatchTitle.tsx` needs it, which would have made
+   `NewsWatchTitle → EquatorialBand → types` a cycle. Moved to `types.ts`.
+4. **Corrupted import statement** — a local unused-import pruning script rewrote a
+   named-import list and dropped its `from` clause, leaving a bare
+   `"@/lib/tape-dims";` expression statement in `bandMaterial.ts`. It **type-checked by
+   accident** (an expression statement is valid TypeScript) and surfaced only as an
+   eslint warning. Fixed, then every touched file was scanned for orphaned import
+   fragments; warning count returned to the pre-existing 11.
+5. Recurring **off-by-one slicing** against blank separator lines — caught early each
+   time by asserting the first and last line of every slice before writing.
+
+### Deliberately not done
+
+- **`ProjectClient.tsx` not refactored.** Already decomposed into 7 subcomponents; the
+  436-line default export is one indivisible scroll/gesture engine sharing ~10 refs and
+  state through a single effect. A hook extraction would move code without improving
+  legibility and would add a ref-identity surface that could regress interaction feel.
+- **`clear-tape/textures.ts` (530 lines) not split further** — cohesive paint routines
+  plus their caches; splitting would separate caches from readers.
+- **`DeckCarousel.tsx` (583 lines) not split further** — one shared physics loop.
+- **No new unit tests.** The extracted modules are arithmetic; asserting their outputs
+  would restate the implementation. Identity was instead verified by byte-diffing the
+  moved source, which is stronger evidence than a self-referential test.
+- **No drive-by lint fixes.** The 11 pre-existing warnings were left at baseline.
+
+### Intentional structural change
+
+One: `cachedShadowGeo` was assigned inline from `SleeveMesh`'s render body; it is now
+created inside `getShadowGeo()` in its owning module, called at the identical point in
+the same render. Same lazy timing, same geometry, same dimensions; the cross-module
+module-scope write is gone.
+
+### Not performed / deferred
+
+- **Browser and visual verification — UNVERIFIED** (no browser engine, no GPU). Phase 7.
+- Screenshot comparison, interaction feel, shader output on real GPUs — not claimed.
+- Phase 7 not started; no CSS, content, asset or dependency changes.
+
+**Status:** ✅ **COMPLETE — awaiting approval before Phase 7.**
