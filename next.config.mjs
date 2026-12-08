@@ -48,7 +48,16 @@ const BASE_SECURITY_HEADERS = [
   },
   // Legacy clickjacking protection to complement CSP frame-ancestors.
   // SAMEORIGIN (not DENY) so the site can still be embedded by itself.
-  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  //
+  // PREVIEW_EMBED exists only for the sandbox live preview, which renders the
+  // app inside a cross-origin iframe and is therefore refused by this header.
+  // It is opt-in and must be set at BUILD time, since `headers()` is evaluated
+  // into routes-manifest.json during `next build` — setting it at `next start`
+  // alone has no effect. Unset (the default, and every real deployment) keeps
+  // SAMEORIGIN exactly as before.
+  ...(process.env.PREVIEW_EMBED === "1"
+    ? []
+    : [{ key: "X-Frame-Options", value: "SAMEORIGIN" }]),
   { key: "X-DNS-Prefetch-Control", value: "on" },
   // NOTE: Strict-Transport-Security is deliberately NOT set here. HSTS is
   // host-scoped and irreversible for its max-age; it must only be enabled
