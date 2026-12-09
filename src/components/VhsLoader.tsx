@@ -5,20 +5,28 @@ import { useEffect, useRef, useState } from "react";
 export default function VhsLoader({
   progress,
   ready,
+  canFinish = ready,
   onDone,
+  onExitStart,
 }: {
   progress: number;
   ready: boolean;
+  /** Allows the visual loader to finish without claiming deck readiness. */
+  canFinish?: boolean;
   onDone: () => void;
+  /** Fires once when the existing 500ms fade begins. */
+  onExitStart?: () => void;
 }) {
   const [count, setCount] = useState(0);
   const [fadingOut, setFadingOut] = useState(false);
   const curRef = useRef(0);
   const doneRef = useRef(onDone);
+  const exitStartRef = useRef(onExitStart);
 
   useEffect(() => {
     doneRef.current = onDone;
-  }, [onDone]);
+    exitStartRef.current = onExitStart;
+  }, [onDone, onExitStart]);
 
   useEffect(() => {
     let raf = 0;
@@ -27,9 +35,9 @@ export default function VhsLoader({
       const now = performance.now();
       const dt = Math.min(0.25, (now - last) / 1000);
       last = now;
-      const target = ready ? 100 : Math.min(100 * progress, 99);
+      const target = canFinish ? 100 : Math.min(100 * progress, 99);
       curRef.current += (target - curRef.current) * (1 - Math.exp(-5 * dt));
-      if (ready && 100 - curRef.current < 0.5) curRef.current = 100;
+      if (canFinish && 100 - curRef.current < 0.5) curRef.current = 100;
       const shown = Math.floor(curRef.current);
       setCount((prev) => (shown > prev ? shown : prev));
       if (curRef.current < 100) {
@@ -38,11 +46,14 @@ export default function VhsLoader({
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [progress, ready]);
+  }, [progress, canFinish]);
 
   useEffect(() => {
     if (count < 100) return;
-    const tOut = window.setTimeout(() => setFadingOut(true), 350);
+    const tOut = window.setTimeout(() => {
+      setFadingOut(true);
+      exitStartRef.current?.();
+    }, 350);
     const tDone = window.setTimeout(() => doneRef.current(), 850);
     return () => {
       window.clearTimeout(tOut);

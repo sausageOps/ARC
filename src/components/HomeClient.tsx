@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import CursorCaption from "@/components/CursorCaption";
 import VhsLoader from "@/components/VhsLoader";
 import {
@@ -18,6 +18,11 @@ import {
   useIntro,
 } from "@/components/VhsPrimitives";
 import type { HomeProject } from "@/data/content";
+import {
+  ARRIVAL_FALLBACK_TIMEOUT_MS,
+  arrivalReducer,
+  INITIAL_ARRIVAL_STATE,
+} from "@/lib/arrival";
 import { markNavSeen, navSeen, useDevice, useSastClock, useSiteTime } from "@/lib/clock";
 import { afterFirstPaint, can3D } from "@/lib/gpu";
 import { useLoadProgress } from "@/lib/screen";
@@ -31,6 +36,12 @@ const FlatDeck = dynamic(() => import("@/components/FlatDeck"), {
 });
 
 const TAPE_STORAGE_KEY = "arc:tape";
+
+function formatProjectLabel(project: HomeProject, index: number): string {
+  return [project.title, String(index + 1).padStart(3, "0"), project.year]
+    .filter(Boolean)
+    .join(", ");
+}
 
 function SwapText({
   k,
@@ -82,11 +93,25 @@ function useSwappedProject(active: HomeProject | undefined) {
 export default function HomeClient({ projects }: { projects: HomeProject[] }) {
   const router = useRouter();
   const loadProgress = useLoadProgress();
-  const [deckReady, setDeckReady] = useState(false);
+  const [arrival, dispatchArrival] = useReducer(
+    arrivalReducer,
+    INITIAL_ARRIVAL_STATE,
+  );
+  const { phase: arrivalPhase, ready: deckReady, degraded: deckDegraded } = arrival;
+  // The legacy intro may be released by the timeout, but that is not readiness.
+  const introReleased = deckReady || deckDegraded;
 
   const handleReady = useCallback(() => {
-    (window as Window & { __ready?: boolean }).__ready = true;
-    setDeckReady(true);
+    dispatchArrival({ type: "ready" });
+  }, []);
+  const handleLeadReady = useCallback(() => {
+    dispatchArrival({ type: "lead-ready" });
+  }, []);
+  const handleLoaderExitStart = useCallback(() => {
+    dispatchArrival({ type: "loader-exit" });
+  }, []);
+  const handleArrivalComplete = useCallback(() => {
+    dispatchArrival({ type: "handoff-complete" });
   }, []);
 
   const [alreadyVisited] = useState(navSeen);
@@ -104,15 +129,25 @@ export default function HomeClient({ projects }: { projects: HomeProject[] }) {
   }, [mode]);
 
   useEffect(() => {
-    if (!mode || deckReady) return;
+    if (!mode || introReleased) return;
     const id = window.setTimeout(() => {
       console.warn("[deck] not ready after 15s; showing the page without waiting");
-      setDeckReady(true);
-    }, 15000);
+      dispatchArrival({ type: "timeout" });
+    }, ARRIVAL_FALLBACK_TIMEOUT_MS);
     return () => window.clearTimeout(id);
-  }, [mode, deckReady]);
+  }, [mode, introReleased]);
 
-  const { year, textIn, spiralIn } = useIntro(loadProgress / 100, deckReady, loaderDone);
+  const arrivalReveal =
+    !alreadyVisited &&
+    (arrivalPhase === "handoff" ||
+      arrivalPhase === "complete" ||
+      arrivalPhase === "degraded");
+  const { year, textIn, spiralIn } = useIntro(
+    loadProgress / 100,
+    introReleased,
+    loaderDone,
+    alreadyVisited ? undefined : arrivalReveal,
+  );
   const chromeIn = alreadyVisited || textIn;
 
   useEffect(() => {
@@ -176,15 +211,12 @@ export default function HomeClient({ projects }: { projects: HomeProject[] }) {
   const { shown, leaving } = useSwappedProject(activeProject);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
-  const formatLabel = (p: HomeProject, idx: number) =>
-    [p.title, String(idx + 1).padStart(3, "0"), p.year].filter(Boolean).join(", ");
-
   const liveRegionRef = useRef<HTMLParagraphElement | null>(null);
   const handleSettle = useCallback(
     (idx: number) => {
       const p = projects[idx];
       if (liveRegionRef.current && p) {
-        liveRegionRef.current.textContent = formatLabel(p, idx);
+        liveRegionRef.current.textContent = formatProjectLabel(p, idx);
       }
       if (p) router.prefetch(`/work/${p.slug}`);
       setTimerStarted(true);
@@ -199,7 +231,7 @@ export default function HomeClient({ projects }: { projects: HomeProject[] }) {
   } | null>(null);
 
   return (
-    <div className="tv">
+    <div className="tv" data-arrival-phase={arrivalPhase} data-deck-ready={deckReady}>
       <main className="vhs">
         <div className="vhs-crt" aria-hidden={true}>
           <CrtLines />
@@ -288,6 +320,9 @@ export default function HomeClient({ projects }: { projects: HomeProject[] }) {
               entered={alreadyVisited}
               hidden={false}
               focusIndex={focusIndex}
+              arrivalPhase={arrivalPhase}
+              onLeadReady={handleLeadReady}
+              onArrivalComplete={handleArrivalComplete}
               onReady={handleReady}
               onActive={setFocusIndex}
               onOpen={handleOpen}
@@ -304,6 +339,9 @@ export default function HomeClient({ projects }: { projects: HomeProject[] }) {
               entered={alreadyVisited}
               hidden={false}
               focusIndex={focusIndex}
+              arrivalPhase={arrivalPhase}
+              onLeadReady={handleLeadReady}
+              onArrivalComplete={handleArrivalComplete}
               onReady={handleReady}
               onActive={setFocusIndex}
               onOpen={handleOpen}
@@ -318,7 +356,7 @@ export default function HomeClient({ projects }: { projects: HomeProject[] }) {
               href={`/work/${activeProject.slug}`}
               prefetch={false}
               className="vhs-open"
-              aria-label={`Open ${formatLabel(activeProject, focusIndex)}`}
+              aria-label={`Open ${formatProjectLabel(activeProject, focusIndex)}`}
               style={{
                 top: centerBox.centerY,
                 width: centerBox.width,
@@ -402,7 +440,9 @@ export default function HomeClient({ projects }: { projects: HomeProject[] }) {
           <VhsLoader
             progress={loadProgress / 100}
             ready={deckReady}
+            canFinish={introReleased}
             onDone={handleLoaderDone}
+            onExitStart={handleLoaderExitStart}
           />
         )}
       </main>

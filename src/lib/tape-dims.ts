@@ -37,7 +37,7 @@ export const WINDOWS = [
   { x: 0, y: -4.9, w: 80.6, h: 48.4, r: 2.8 },
 ] as const;
 
-export const ENTER_SECONDS = 2.2;
+export { ARRIVAL_ENTRANCE_SECONDS as ENTER_SECONDS } from "./arrival-motion";
 export const FLING_MAX = 5200;
 export const WHEEL_IDLE_MS = 140;
 
