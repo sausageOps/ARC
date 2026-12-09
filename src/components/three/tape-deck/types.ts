@@ -3,10 +3,13 @@
  *
  * Split out of TapeDeck3D.tsx during Phase 6 so that the sub-modules can share
  * the prop shapes without importing the component (which would create a cycle).
- * The shapes are unchanged; they are still re-exported from TapeDeck3D.tsx, so
- * existing importers see no difference.
+ * The shapes are re-exported from TapeDeck3D.tsx. Optional arrival props drive
+ * the first-load choreography while repeat visits keep using the legacy rail.
  */
 import type { FocusPoint } from "@/data/content";
+import type { DeckArrivalPhase } from "@/lib/arrival";
+
+export type { DeckArrivalPhase } from "@/lib/arrival";
 
 export interface DeckProjectItem {
   slug: string;
@@ -26,6 +29,10 @@ export interface DeckStageProps {
   hidden: boolean;
   paused?: boolean;
   focusIndex: number;
+  /** Drives the first-load cassette choreography; repeat visits bypass it. */
+  arrivalPhase?: DeckArrivalPhase;
+  onLeadReady?: () => void;
+  onArrivalComplete?: () => void;
   onReady: () => void;
   onActive: (idx: number) => void;
   onOpen: (idx: number) => void;

@@ -8,6 +8,7 @@
  *
  *   tape-deck/types.ts          DeckProjectItem / DeckStageProps contracts
  *   tape-deck/loaders.ts        progress manager + mark preloading
+ *   tape-deck/assets.ts         deduplicated cover/sleeve requests
  *   tape-deck/textures.ts       cached shadow and back-sleeve prints
  *   tape-deck/SleeveMesh.tsx    the sleeve plane
  *   tape-deck/DeckCarousel.tsx  tape placement, drag/fling physics, per-frame
@@ -17,10 +18,10 @@
  * What remains here is the Canvas entry: dpr/frameloop/gl/camera configuration
  * and the scene composition order, which are unchanged.
  *
- * The public surface is unchanged: `default`, plus `DeckStageProps` and
- * `DeckProjectItem` re-exported below so existing importers keep working.
+ * The public surface remains `default`, plus `DeckStageProps` and
+ * `DeckProjectItem` re-exported below for existing importers.
  */
-import { memo, Suspense, useEffect, useMemo, useState } from "react";
+import { memo, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import BentPostProcess, { BENT_CANVAS } from "@/components/three/BentPostProcess";
 import TapeStudioEnv from "@/components/three/TapeStudioEnv";
@@ -33,7 +34,7 @@ import type { DeckProjectItem, DeckStageProps } from "./tape-deck/types";
 export type { DeckProjectItem, DeckStageProps };
 
 const TapeDeck3D = memo(function TapeDeck3D(props: DeckStageProps) {
-  const { onReady, paused = false, ...rest } = props;
+  const { onReady, onLeadReady, paused = false, ...rest } = props;
   const progress = useThreeProgress();
   useEffect(() => {
     setLoadProgress(progress);
@@ -44,6 +45,14 @@ const TapeDeck3D = memo(function TapeDeck3D(props: DeckStageProps) {
     [],
   );
   const [dprCap, setDprCap] = useState(maxDpr);
+  const [assetsReady, setAssetsReady] = useState(false);
+  const [leadPresented, setLeadPresented] = useState(false);
+  const handleAssetsReady = useCallback(() => setAssetsReady(true), []);
+  const handleLeadPresented = useCallback(() => {
+    onLeadReady?.();
+    setLeadPresented(true);
+  }, [onLeadReady]);
+  const keepSceneVisible = !rest.entered && rest.arrivalPhase !== undefined;
 
   return (
     <Canvas
@@ -59,8 +68,20 @@ const TapeDeck3D = memo(function TapeDeck3D(props: DeckStageProps) {
       <BentPostProcess />
       <TapeStudioEnv />
       <Suspense fallback={null}>
-        <DeckCarousel {...rest} hidden={rest.hidden || paused} />
-        <TexturePrewarmer onReady={onReady} />
+        <DeckCarousel
+          {...rest}
+          hidden={rest.hidden || paused}
+          onAssetsReady={handleAssetsReady}
+          onLeadReady={handleLeadPresented}
+        />
+        {/* DeckCarousel reports assetsReady only after every final sleeve
+            CanvasTexture is material-bound; the prewarmer's snapshot therefore
+            cannot miss artwork that is still waiting in an idle callback. */}
+        <TexturePrewarmer
+          active={assetsReady && leadPresented}
+          onReady={onReady}
+          hideScene={!keepSceneVisible}
+        />
       </Suspense>
     </Canvas>
   );

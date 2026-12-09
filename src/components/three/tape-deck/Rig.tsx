@@ -12,12 +12,24 @@ import { useLayoutEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 
-function TexturePrewarmer({ onReady }: { onReady: () => void }) {
+function TexturePrewarmer({
+  active,
+  onReady,
+  hideScene = true,
+}: {
+  active: boolean;
+  onReady: () => void;
+  hideScene?: boolean;
+}) {
   const get = useThree((s) => s.get);
   const queueRef = useRef<THREE.Texture[] | null>(null);
   const finishedRef = useRef(false);
 
   useLayoutEffect(() => {
+    if (!active) return;
+    // The caller activates only after every final sleeve CanvasTexture is
+    // material-bound, so this traversal sees the complete render-ready set.
+    finishedRef.current = false;
     const { scene, invalidate } = get();
     const set = new Set<THREE.Texture>();
     scene.traverse((obj) => {
@@ -33,14 +45,15 @@ function TexturePrewarmer({ onReady }: { onReady: () => void }) {
       }
     });
     queueRef.current = [...set];
-    scene.visible = false;
+    if (hideScene) scene.visible = false;
     invalidate();
     return () => {
-      get().scene.visible = true;
+      if (hideScene) get().scene.visible = true;
     };
-  }, [get]);
+  }, [active, get, hideScene]);
 
   useFrame(() => {
+    if (!active) return;
     const q = queueRef.current;
     if (!q || finishedRef.current) return;
     const { gl, scene, invalidate } = get();
@@ -89,6 +102,5 @@ function AdaptiveDpr({
   });
   return null;
 }
-
 
 export { TexturePrewarmer, AdaptiveDpr };

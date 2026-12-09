@@ -20,6 +20,7 @@ export function useIntro(
   progress: number,
   ready: boolean,
   loaderDone = true,
+  reveal?: boolean,
 ): { year: number; textIn: boolean; spiralIn: boolean } {
   const [year, setYear] = useState(0);
   const [textIn, setTextIn] = useState(false);
@@ -33,19 +34,27 @@ export function useIntro(
   }, [ready]);
 
   useEffect(() => {
+    if (reveal !== undefined) {
+      if (reveal) setTextIn(true);
+      return;
+    }
     if (!loaderDone) return;
     const id = window.setTimeout(() => setTextIn(true), 220);
     return () => window.clearTimeout(id);
-  }, [loaderDone]);
+  }, [loaderDone, reveal]);
 
   useEffect(() => {
+    if (reveal !== undefined) {
+      if (reveal) setSpiralIn(true);
+      return;
+    }
     if (!textIn) return;
     const id = window.setTimeout(() => {
       timerDone.current = true;
       if (readyRef.current) setSpiralIn(true);
     }, 1170);
     return () => window.clearTimeout(id);
-  }, [textIn]);
+  }, [textIn, reveal]);
 
   useEffect(() => {
     if (ready && timerDone.current) setSpiralIn(true);

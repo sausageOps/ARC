@@ -4,23 +4,27 @@
  * The cassette carousel: tape placement, drag/wheel/fling interaction, the
  * settle physics and the per-frame drive updates.
  *
- * Split out of TapeDeck3D.tsx during Phase 6. This is the largest cohesive
- * unit in the deck and it was moved verbatim — no internal reorganisation, no
- * change to any constant, easing or delta-time calculation.
- *
- * It is still rendered inside <Canvas> (useFrame), and it owns the module-level
- * EMPTY_TEX fallback texture and the drives pool, which stay with it so that
- * there is exactly one of each.
+ * Rendered inside <Canvas> (useFrame). It owns carousel placement, interaction
+ * physics, per-frame drive updates, and the shared drives pool. Asset request
+ * caching lives in ./assets; approved arrival tuning lives in arrival-motion.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useFrame, useLoader, useThree } from "@react-three/fiber";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import ClearTape, { type TapeDrive } from "@/components/three/ClearTape";
-import {
-  SafeImageLoader,
-  SafeTextureLoader,
-} from "@/components/three/SafeLoaders";
+import { arrivalArtworkReady } from "@/lib/arrival";
 import { unbendPoint } from "@/lib/bend";
+import {
+  ARRIVAL_MOTION_CONFIG,
+  arrivalFanPose,
+  arrivalHandoffDone,
+  arrivalInteractionsLocked,
+  arrivalLeadProgress,
+  arrivalLoadingPose,
+  arrivalPhaseBusy,
+  arrivalRingRanks,
+  prefersReducedMotion,
+} from "@/lib/arrival-motion";
 import { releaseSpeed, SETTLE, settleSlot, springTo } from "@/lib/physics";
 import {
   CASE,
@@ -35,13 +39,22 @@ import {
   WHEEL_IDLE_MS,
 } from "@/lib/tape-dims";
 import { onTilt } from "@/lib/tilt";
+import {
+  createDeckAssetRequests,
+  EMPTY_TEX,
+  loadDeckAssets,
+  type DeckAssets,
+} from "./assets";
 import { SleeveMesh } from "./SleeveMesh";
 import type { DeckStageProps } from "./types";
 
-const EMPTY_TEX = new THREE.Texture();
 const drivesPool: TapeDrive[] = [];
 const getDrive = (idx: number): TapeDrive =>
   (drivesPool[idx] ??= { speed: 0, out: 0, lit: 0 });
+
+type DeckCarouselProps = Omit<DeckStageProps, "onReady" | "paused"> & {
+  onAssetsReady: () => void;
+};
 
 function DeckCarousel({
   projects,
@@ -49,36 +62,106 @@ function DeckCarousel({
   entered = false,
   hidden,
   focusIndex,
+  arrivalPhase,
   onActive,
   onOpen,
   onHover,
   onSettle,
   onLayout,
-}: Omit<DeckStageProps, "onReady" | "paused">) {
+  onLeadReady,
+  onArrivalComplete,
+  onAssetsReady,
+}: DeckCarouselProps) {
   const size = useThree((s) => s.size);
   const gl = useThree((s) => s.gl);
   const invalidate = useThree((s) => s.invalidate);
+  const [initialFocus] = useState(focusIndex);
 
-  const coverUrls = useMemo(
-    () => projects.flatMap((p) => (p.sleeve ? [] : [sized(p.cover.src)])),
-    [projects],
+  const assetRequests = useMemo(
+    () => createDeckAssetRequests(projects, initialFocus),
+    [projects, initialFocus],
   );
-  const loadedCoverTexs = useLoader(SafeTextureLoader, coverUrls);
-
-  const coverTextures = useMemo(() => {
-    let idx = 0;
-    return projects.map((p) => (p.sleeve ? EMPTY_TEX : loadedCoverTexs[idx++]));
-  }, [projects, loadedCoverTexs]);
-
-  const sleeveUrls = useMemo(
-    () => projects.flatMap((p) => (p.sleeve ? [sized(p.sleeve)] : [])),
-    [projects],
+  const [assets, setAssets] = useState<DeckAssets>(() => ({
+    covers: new Map(),
+    sleeves: new Map(),
+  }));
+  const leadReadyRef = useRef(onLeadReady);
+  const assetsReadyRef = useRef(onAssetsReady);
+  const announcedLeadRef = useRef(false);
+  const announcedAssetsRef = useRef(false);
+  const [leadVisualReady, setLeadVisualReady] = useState(false);
+  const [preparedSlots, setPreparedSlots] = useState<ReadonlySet<number>>(
+    () => new Set(),
   );
-  const loadedSleeveImgs = useLoader(SafeImageLoader, sleeveUrls);
+  const handleLeadPrepared = useCallback(() => setLeadVisualReady(true), []);
+  const handleSlotPrepared = useCallback((slotIndex: number) => {
+    setPreparedSlots((previous) =>
+      previous.has(slotIndex) ? previous : new Set(previous).add(slotIndex),
+    );
+  }, []);
 
+  useEffect(() => {
+    leadReadyRef.current = onLeadReady;
+    assetsReadyRef.current = onAssetsReady;
+  }, [onLeadReady, onAssetsReady]);
+
+  useEffect(() => {
+    const covers = new Map<string, THREE.Texture>();
+    const sleeves = new Map<string, HTMLImageElement | null>();
+    const publish = () => {
+      setAssets({ covers: new Map(covers), sleeves: new Map(sleeves) });
+    };
+
+    return loadDeckAssets(assetRequests, (request, asset) => {
+      if (request.kind === "cover") {
+        covers.set(request.url, asset as THREE.Texture);
+      } else {
+        sleeves.set(request.url, asset as HTMLImageElement | null);
+      }
+      publish();
+    });
+  }, [assetRequests]);
+
+  const sourceReadyByProject = useMemo(
+    () =>
+      assetRequests.map((request) =>
+        request.kind === "cover"
+          ? assets.covers.has(request.url)
+          : assets.sleeves.has(request.url),
+      ),
+    [assetRequests, assets.covers, assets.sleeves],
+  );
+  const leadSourceAvailable = sourceReadyByProject[initialFocus] ?? false;
   const sleeveMap = useMemo(
-    () => new Map(sleeveUrls.map((u, i) => [u, loadedSleeveImgs[i]])),
-    [sleeveUrls, loadedSleeveImgs],
+    () =>
+      new Map(
+        projects.flatMap((project) => {
+          if (!project.sleeve) return [];
+          const image = assets.sleeves.get(sized(project.sleeve));
+          return image ? [[sized(project.sleeve), image] as const] : [];
+        }),
+      ),
+    [projects, assets.sleeves],
+  );
+  // Source availability is not visual readiness. SleeveMesh reports only once
+  // its finished artwork texture has been uploaded and its material committed.
+  const leadAvailable = leadVisualReady && leadSourceAvailable;
+  const sourcesComplete = sourceReadyByProject.every(Boolean);
+
+  useEffect(() => {
+    if (!leadAvailable || announcedLeadRef.current) return;
+    announcedLeadRef.current = true;
+    leadReadyRef.current?.();
+  }, [leadAvailable]);
+
+  const coverTextures = useMemo(
+    () =>
+      projects.map((project) =>
+        project.sleeve
+          ? EMPTY_TEX
+          : (assets.covers.get(sized(project.cover.src)) ?? EMPTY_TEX),
+      ),
+    [projects, assets.covers],
   );
 
   const slots = useMemo(
@@ -98,16 +181,48 @@ function DeckCarousel({
     [projects],
   );
 
-  const layout = useMemo(() => measure(size.width, size.height), [size.width, size.height]);
-  const reducedMotion = useMemo(
-    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-    [],
+  // Source settlement alone is not aggregate readiness: every slot's final
+  // CanvasTexture must also be generated, uploaded, and material-bound before
+  // TexturePrewarmer takes its one-time scene snapshot.
+  const artworkReady = arrivalArtworkReady(
+    sourcesComplete,
+    preparedSlots,
+    slots.length,
   );
+  useEffect(() => {
+    if (!artworkReady || announcedAssetsRef.current) return;
+    announcedAssetsRef.current = true;
+    assetsReadyRef.current();
+  }, [artworkReady]);
+
+  const layout = useMemo(() => measure(size.width, size.height), [size.width, size.height]);
+  const reducedMotion = useMemo(prefersReducedMotion, []);
 
   const worldPerPx = (20 * Math.tan(THREE.MathUtils.degToRad(7))) / size.height;
   const outerRefs = useRef<(THREE.Group | null)[]>([]);
   const innerRefs = useRef<(THREE.Group | null)[]>([]);
   const recheckHoverRef = useRef<(() => void) | null>(null);
+
+  const arrivalAnimRef = useRef({
+    loadingStartedAt: 0,
+    handoffStartedAt: 0,
+    complete: false,
+    completeSent: false,
+  });
+  const arrivalRef = useRef({
+    phase: arrivalPhase,
+    entered,
+    leadAvailable,
+    reducedMotion,
+    onArrivalComplete,
+  });
+  arrivalRef.current = {
+    phase: arrivalPhase,
+    entered,
+    leadAvailable,
+    reducedMotion,
+    onArrivalComplete,
+  };
 
   const stateRef = useRef({
     offset: 0,
@@ -142,17 +257,17 @@ function DeckCarousel({
     });
   }, [layout, onLayout]);
 
-  const [initialFocus] = useState(focusIndex);
   const startSlot = useMemo(
     () => Math.max(0, slots.findIndex((s) => s.project === initialFocus)),
     [slots, initialFocus],
   );
   const priorities = useMemo(
-    () =>
-      slots.map((_, i) =>
-        Math.min(Math.abs(i - startSlot), slots.length - Math.abs(i - startSlot)),
-      ),
-    [slots, startSlot],
+    () => arrivalRingRanks(slots.length, startSlot),
+    [slots.length, startSlot],
+  );
+  const arrivalMaxRank = useMemo(
+    () => priorities.reduce((max, rank) => Math.max(max, rank), 0),
+    [priorities],
   );
 
   useEffect(() => {
@@ -165,7 +280,7 @@ function DeckCarousel({
 
   useEffect(() => {
     invalidate();
-  }, [intro, hidden, invalidate]);
+  }, [intro, hidden, arrivalPhase, leadAvailable, invalidate]);
 
   const snapToSlot = useMemo(() => {
     const sp = layout.spacing;
@@ -194,6 +309,15 @@ function DeckCarousel({
     if (!container) return;
     const html = document.documentElement;
     const s = stateRef.current;
+    const arrivalLocked = (): boolean => {
+      const { entered: curEntered, phase } = arrivalRef.current;
+      return arrivalInteractionsLocked(
+        phase,
+        curEntered,
+        s.enter,
+        arrivalAnimRef.current.complete,
+      );
+    };
     const total = slots.length * layout.spacing;
     const distOf = (idx: number) =>
       mod(idx * layout.spacing - s.offset + total / 2, total) - total / 2;
@@ -231,6 +355,7 @@ function DeckCarousel({
       const hit =
         !p ||
         hidden ||
+        arrivalLocked() ||
         (target instanceof Element && target.closest("a, button, [role='dialog']"))
           ? -1
           : hitTest(p.x, p.y);
@@ -303,7 +428,7 @@ function DeckCarousel({
 
     let wheelTimer = 0;
     const onWheel = (e: WheelEvent) => {
-      if (hidden) return;
+      if (hidden || arrivalLocked()) return;
       e.preventDefault();
       const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
       if (!wheelTimer) s.from = snapToSlot(s.target);
@@ -318,7 +443,7 @@ function DeckCarousel({
     };
 
     const onKey = (e: KeyboardEvent) => {
-      if (hidden || e.target instanceof HTMLInputElement) return;
+      if (hidden || arrivalLocked() || e.target instanceof HTMLInputElement) return;
       if (e.key === "ArrowRight") {
         s.target = snapToSlot(s.target) + layout.spacing;
       } else if (e.key === "ArrowLeft") {
@@ -336,7 +461,7 @@ function DeckCarousel({
       ) {
         return;
       }
-      if (hidden || e.button > 0) return;
+      if (hidden || arrivalLocked() || e.button > 0) return;
       s.moved = 0;
       s.lastX = e.clientX;
       s.lastT = performance.now();
@@ -393,7 +518,54 @@ function DeckCarousel({
     const dt = s.idle ? 1 / 60 : Math.min(rawDelta, 0.1);
     const dtLong = s.idle ? 1 / 60 : Math.min(rawDelta, 3);
 
-    if (intro) {
+    const arrival = arrivalRef.current;
+    const arrivalAnim = arrivalAnimRef.current;
+    const choreographed = !arrival.entered && arrival.phase !== undefined;
+    const nowSeconds = performance.now() / 1000;
+    let arrivalJustCompleted = false;
+
+    if (choreographed) {
+      if (
+        (arrival.phase === "lead-ready" || arrival.phase === "ready") &&
+        arrival.leadAvailable &&
+        !arrivalAnim.loadingStartedAt
+      ) {
+        arrivalAnim.loadingStartedAt = nowSeconds;
+      }
+      if (arrival.phase === "handoff" && !arrivalAnim.handoffStartedAt) {
+        arrivalAnim.handoffStartedAt = nowSeconds;
+        if (arrival.reducedMotion) {
+          arrivalAnim.complete = true;
+          s.enter = 1;
+          arrivalJustCompleted = true;
+        }
+      }
+      if (arrival.phase === "degraded" && s.enter < 1) {
+        s.enter = arrival.reducedMotion
+          ? 1
+          : Math.min(1, s.enter + dtLong / ENTER_SECONDS);
+        if (s.enter >= 1 && !arrivalAnim.completeSent) {
+          arrivalAnim.complete = true;
+          arrivalJustCompleted = true;
+        }
+      }
+      if (arrival.phase === "complete") {
+        // Late readiness must not snap a still-running degraded entrance.
+        // Only a completed/explicit rail state may force the final entrance.
+        arrivalAnim.complete = true;
+        if (arrival.entered || s.enter >= 1) s.enter = 1;
+      }
+      if (
+        arrival.phase === "handoff" &&
+        !arrivalAnim.complete &&
+        arrivalAnim.handoffStartedAt &&
+        arrivalHandoffDone(nowSeconds - arrivalAnim.handoffStartedAt, arrivalMaxRank)
+      ) {
+        arrivalAnim.complete = true;
+        s.enter = 1;
+        arrivalJustCompleted = true;
+      }
+    } else if (intro) {
       s.enter = reducedMotion ? 1 : Math.min(1, s.enter + dtLong / ENTER_SECONDS);
     }
     s.sink = THREE.MathUtils.damp(s.sink, hidden ? 1 : 0, 4.5, dtLong);
@@ -457,42 +629,137 @@ function DeckCarousel({
       const enterEased = 1 - (1 - enterRaw) ** 3;
       const squashedAlong = along * (1 - 0.1 * s.squash);
       const arc = onArc(squashedAlong, layout.arcR);
+      const railX = arc.x * worldPerPx;
+      const railY =
+        baseY - arc.drop * worldPerPx - s.sink * size.height * worldPerPx;
+      const railZ = -Math.abs(squashedAlong) * worldPerPx * 0.45 * s.squash;
+      const baseTilt = layout.quarter ? Math.PI / 2 : 0;
+      const motionMul = reducedMotion ? 0 : 1;
+      const settledRotX =
+        -0.42 * s.squash -
+        0.16 * s.tilt.y * focusWeight * motionMul +
+        0.6 * s.sink;
+      const settledRotY =
+        THREE.MathUtils.clamp(-11e-5 * s.velocity, -0.55, 0.55) +
+        0.22 * s.tilt.x * focusWeight * motionMul;
+      const settledRotZ = baseTilt - arc.angle;
 
-      outer.visible =
+      let visible =
         enterRaw > 0.001 &&
         Math.abs(arc.angle) < 1.2 &&
         Math.abs(arc.x) < size.width / 2 + layout.shownW;
+      let poseX = railX;
+      let poseY = railY - (1 - enterEased) * size.height * 0.75 * worldPerPx;
+      let poseZ = railZ;
+      let rotX = -(0.9 * (1 - enterEased)) + settledRotX;
+      let rotY = settledRotY;
+      let rotZ = settledRotZ;
+      let poseScale = 1;
+      let litEnter = enterEased;
 
-      outer.position.set(
-        arc.x * worldPerPx,
-        baseY -
-          arc.drop * worldPerPx -
-          (1 - enterEased) * size.height * 0.75 * worldPerPx -
-          s.sink * size.height * worldPerPx,
-        -Math.abs(squashedAlong) * worldPerPx * 0.45 * s.squash,
-      );
-      outer.scale.setScalar(meshScale);
+      if (choreographed) {
+        if (arrival.phase === "waiting") {
+          visible = false;
+        } else if (arrival.phase === "lead-ready" || arrival.phase === "ready") {
+          if (idx === startSlot && arrival.leadAvailable) {
+            visible = true;
+            litEnter = 1;
+            if (arrival.reducedMotion) {
+              poseX = railX;
+              poseY = railY;
+              poseZ = railZ;
+              rotX = settledRotX;
+              rotY = settledRotY;
+              rotZ = settledRotZ;
+            } else {
+              const pose = arrivalLoadingPose(nowSeconds - arrivalAnim.loadingStartedAt);
+              poseX = pose.x * size.width * worldPerPx;
+              poseY =
+                (size.height / 2 -
+                  size.height * ARRIVAL_MOTION_CONFIG.lead.stageAnchorY -
+                  pose.y * size.height) *
+                worldPerPx;
+              poseZ = pose.z * size.height * worldPerPx;
+              rotX = pose.tiltX;
+              rotY = pose.tiltY;
+              rotZ = baseTilt + pose.angle;
+              poseScale = pose.scale;
+            }
+          } else {
+            visible = false;
+          }
+        } else if (arrival.phase === "handoff" && !arrivalAnim.complete) {
+          const elapsed = nowSeconds - arrivalAnim.handoffStartedAt;
+          if (idx === startSlot) {
+            const progress = arrivalLeadProgress(elapsed);
+            const pose = arrivalLoadingPose(
+              arrivalAnim.loadingStartedAt
+                ? arrivalAnim.handoffStartedAt - arrivalAnim.loadingStartedAt
+                : 0,
+            );
+            const loadingX = pose.x * size.width * worldPerPx;
+            const loadingY =
+              (size.height / 2 -
+                size.height * ARRIVAL_MOTION_CONFIG.lead.stageAnchorY -
+                pose.y * size.height) *
+              worldPerPx;
+            const loadingZ = pose.z * size.height * worldPerPx;
+            poseX = loadingX + (railX - loadingX) * progress;
+            poseY = loadingY + (railY - loadingY) * progress;
+            poseZ = loadingZ + (railZ - loadingZ) * progress;
+            rotX = pose.tiltX + (settledRotX - pose.tiltX) * progress;
+            rotY = pose.tiltY + (settledRotY - pose.tiltY) * progress;
+            rotZ = baseTilt + pose.angle + (settledRotZ - baseTilt - pose.angle) * progress;
+            poseScale = pose.scale + (1 - pose.scale) * progress;
+            visible = true;
+            litEnter = 1;
+          } else {
+            const side = along < 0 ? -1 : 1;
+            const fan = arrivalFanPose(elapsed, priorities[idx], side);
+            const { rotation } = ARRIVAL_MOTION_CONFIG.peers;
+            visible =
+              fan.progress > 0.001 &&
+              Math.abs(arc.angle) < 1.2 &&
+              Math.abs(arc.x) < size.width / 2 + layout.shownW;
+            litEnter = fan.opacity;
+            poseX =
+              railX +
+              fan.x *
+                Math.min(
+                  size.width,
+                  Math.abs(arc.x) * ARRIVAL_MOTION_CONFIG.peers.lateralRailCap,
+                ) *
+                worldPerPx;
+            poseY = railY - fan.y * size.height * worldPerPx;
+            poseZ = railZ + fan.z * size.height * worldPerPx;
+            rotX = settledRotX - rotation.tiltXRadians * (1 - fan.eased);
+            rotY = settledRotY + side * rotation.tiltYRadians * (1 - fan.eased);
+            rotZ = settledRotZ - side * rotation.angleRadians * (1 - fan.eased);
+            poseScale = fan.scale;
+          }
+        }
+      }
 
-      const motionMul = reducedMotion ? 0 : 1;
-      inner.rotation.x =
-        -(0.9 * (1 - enterEased)) -
-        0.42 * s.squash -
-        0.16 * s.tilt.y * focusWeight * motionMul +
-        0.6 * s.sink;
-      inner.rotation.y =
-        THREE.MathUtils.clamp(-11e-5 * s.velocity, -0.55, 0.55) +
-        0.22 * s.tilt.x * focusWeight * motionMul;
-      inner.rotation.z = (layout.quarter ? Math.PI / 2 : 0) - arc.angle;
+      outer.visible = visible;
+      outer.position.set(poseX, poseY, poseZ);
+      outer.scale.setScalar(meshScale * poseScale);
+      inner.rotation.set(rotX, rotY, rotZ);
 
       const drive = getDrive(idx);
       const litT = THREE.MathUtils.clamp(1 - absAlong / (0.55 * layout.spacing), 0, 1);
-      drive.lit = litT * litT * (3 - 2 * litT) * enterEased * (1 - s.sink);
+      drive.lit = litT * litT * (3 - 2 * litT) * litEnter * (1 - s.sink);
 
+      const finalState =
+        !choreographed ||
+        arrival.phase === "complete" ||
+        arrival.phase === "degraded" ||
+        arrivalAnim.complete;
       const shouldPeek =
+        finalState &&
         absAlong < 0.12 * layout.spacing &&
         !s.dragging &&
         s.squash < 0.35 &&
-        enterEased > 0.98 &&
+        litEnter > 0.98 &&
         s.sink < 0.05;
       const peekGoal = shouldPeek ? 1 : 0;
       drive.out = reducedMotion
@@ -504,6 +771,11 @@ function DeckCarousel({
         peekMoving = true;
       }
     });
+
+    if (arrivalJustCompleted && !arrivalAnim.completeSent) {
+      arrivalAnim.completeSent = true;
+      arrival.onArrivalComplete?.();
+    }
 
     const activeProj = slots[closestSlot].project;
     if (closestSlot !== s.active) {
@@ -522,11 +794,19 @@ function DeckCarousel({
       onSettle(activeProj);
     }
 
+    const arrivalBusy = arrivalPhaseBusy(
+      arrival.phase,
+      arrival.entered,
+      s.enter,
+      arrivalAnim.complete,
+    );
+
     const busy =
       s.dragging ||
       s.offset !== s.target ||
       s.velocity !== 0 ||
       s.squash !== 0 ||
+      arrivalBusy ||
       (intro && s.enter < 1) ||
       Math.abs(s.sink - (hidden ? 1 : 0)) > 0.001 ||
       Math.abs(s.tilt.x - s.mouse.x) > 5e-4 ||
@@ -571,6 +851,11 @@ function DeckCarousel({
                 quarter={layout.quarter}
                 drive={getDrive(idx)}
                 priority={priorities[idx]}
+                sourceReady={sourceReadyByProject[slot.project] ?? false}
+                onPrepared={() => {
+                  if (idx === startSlot) handleLeadPrepared();
+                  handleSlotPrepared(idx);
+                }}
               />
             </group>
           </group>

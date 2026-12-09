@@ -2,6 +2,18 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { DeckStageProps } from "@/components/three/TapeDeck3D";
+import { markArrivalSlotLoaded } from "@/lib/arrival";
+import {
+  ARRIVAL_MOTION_CONFIG,
+  arrivalFanPose,
+  arrivalHandoffDone,
+  arrivalInteractionsLocked,
+  arrivalLeadProgress,
+  arrivalLoadingPose,
+  arrivalPhaseBusy,
+  arrivalRingRanks,
+  prefersReducedMotion,
+} from "@/lib/arrival-motion";
 import { releaseSpeed, SETTLE, settleSlot, springTo } from "@/lib/physics";
 import { setLoadProgress } from "@/lib/screen";
 import {
@@ -23,17 +35,22 @@ export default function FlatDeck(props: DeckStageProps) {
     intro,
     entered = false,
     focusIndex,
+    arrivalPhase,
     onActive,
     onOpen,
     onHover,
     onSettle,
     onLayout,
+    onLeadReady,
+    onArrivalComplete,
     onReady,
   } = props;
 
   const rootRef = useRef<HTMLDivElement | null>(null);
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
   const dimRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const loadedSlotsRef = useRef(new Set<number>());
+  const wakeRef = useRef<() => void>(() => {});
 
   const slots = useMemo(
     () =>
@@ -70,18 +87,40 @@ export default function FlatDeck(props: DeckStageProps) {
     }
   }, [layout, onLayout]);
 
-  const loadedCount = useRef(0);
-  const announcedReady = useRef(false);
-  const onImgDone = useCallback(() => {
-    loadedCount.current += 1;
-    setLoadProgress(Math.round((100 * loadedCount.current) / slots.length));
-    if (!announcedReady.current && loadedCount.current >= slots.length) {
-      announcedReady.current = true;
-      onReady();
-    }
-  }, [slots.length, onReady]);
-
   const [initialFocus] = useState(focusIndex);
+  const leadSlot = Math.max(0, slots.indexOf(initialFocus));
+  const arrivalRanks = useMemo(
+    () => arrivalRingRanks(slots.length, leadSlot),
+    [slots.length, leadSlot],
+  );
+  const arrivalMaxRank = useMemo(
+    () => arrivalRanks.reduce((max, rank) => Math.max(max, rank), 0),
+    [arrivalRanks],
+  );
+  const announcedLead = useRef(false);
+  const announcedReady = useRef(false);
+  const onImgDone = useCallback(
+    (slotIdx: number) => {
+      const loaded = markArrivalSlotLoaded(
+        loadedSlotsRef.current,
+        slotIdx,
+        slots.length,
+      );
+      if (!loaded) return;
+      setLoadProgress(loaded.progress);
+      if (slotIdx === leadSlot && !announcedLead.current) {
+        announcedLead.current = true;
+        onLeadReady?.();
+      }
+      if (loaded.allLoaded && !announcedReady.current) {
+        announcedReady.current = true;
+        onReady();
+      }
+      wakeRef.current();
+    },
+    [leadSlot, slots.length, onLeadReady, onReady],
+  );
+
   const stateRef = useRef({
     offset: 0,
     target: 0,
@@ -101,38 +140,44 @@ export default function FlatDeck(props: DeckStageProps) {
     raf: 0,
     placed: false,
     spacing: 0,
+    loadingStartedAt: 0,
+    handoffStartedAt: 0,
+    arrivalComplete: false,
+    arrivalCompleteSent: false,
   });
 
   const latestRef = useRef({
     intro,
     entered,
+    arrivalPhase,
     onActive,
     onOpen,
     onHover,
     onSettle,
+    onArrivalComplete,
   });
 
   useEffect(() => {
     latestRef.current = {
       intro,
       entered,
+      arrivalPhase,
       onActive,
       onOpen,
       onHover,
       onSettle,
+      onArrivalComplete,
     };
   });
 
-  const wakeRef = useRef<() => void>(() => {});
-
   useEffect(() => {
     wakeRef.current();
-  }, [intro, focusIndex]);
+  }, [intro, focusIndex, arrivalPhase]);
 
   useEffect(() => {
     if (!layout || !box) return;
     const s = stateRef.current;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = prefersReducedMotion();
     const sp = layout.spacing;
     const total = slots.length * sp;
 
@@ -167,11 +212,56 @@ export default function FlatDeck(props: DeckStageProps) {
       const {
         intro: curIntro,
         entered: curEntered,
+        arrivalPhase: curPhase,
         onActive: emitActive,
         onSettle: emitSettle,
+        onArrivalComplete: emitArrivalComplete,
       } = latestRef.current;
+      const choreographed = !curEntered && curPhase !== undefined;
+      const nowSeconds = now / 1000;
+      let arrivalJustCompleted = false;
 
-      if ((curIntro || curEntered) && s.enter < 1) {
+      if (choreographed) {
+        const leadAvailable = loadedSlotsRef.current.has(leadSlot);
+        if (
+          (curPhase === "lead-ready" || curPhase === "ready") &&
+          leadAvailable &&
+          !s.loadingStartedAt
+        ) {
+          s.loadingStartedAt = nowSeconds;
+        }
+        if (curPhase === "handoff" && !s.handoffStartedAt) {
+          s.handoffStartedAt = nowSeconds;
+          if (reduced) {
+            s.arrivalComplete = true;
+            s.enter = 1;
+            arrivalJustCompleted = true;
+          }
+        }
+        if (curPhase === "degraded" && s.enter < 1) {
+          s.enter = reduced ? 1 : Math.min(1, s.enter + dt / ENTER_SECONDS);
+          if (s.enter >= 1 && !s.arrivalCompleteSent) {
+            s.arrivalComplete = true;
+            arrivalJustCompleted = true;
+          }
+        }
+        if (curPhase === "complete") {
+          // Complete normally follows the completed fallback above. This is
+          // only a guard for externally supplied completion states.
+          s.arrivalComplete = true;
+          if (latestRef.current.entered) s.enter = 1;
+        }
+        if (
+          curPhase === "handoff" &&
+          !s.arrivalComplete &&
+          s.handoffStartedAt &&
+          arrivalHandoffDone(nowSeconds - s.handoffStartedAt, arrivalMaxRank)
+        ) {
+          s.arrivalComplete = true;
+          s.enter = 1;
+          arrivalJustCompleted = true;
+        }
+      } else if ((curIntro || curEntered) && s.enter < 1) {
         s.enter = reduced ? 1 : Math.min(1, s.enter + dt / ENTER_SECONDS);
       }
 
@@ -180,19 +270,109 @@ export default function FlatDeck(props: DeckStageProps) {
         if (!el) continue;
         const along = alongOf(i);
         const arc = onArc(along, layout.arcR);
-        if (Math.abs(arc.angle) > 1.3) {
-          el.style.visibility = "hidden";
-          continue;
-        }
         const rank = Math.abs(Math.round(along / sp));
         const enterAmt = easeOutCubic(clamp01(1.7 * s.enter - 0.22 * rank));
-        const rise = (1 - enterAmt) * box.h * 0.6;
-        el.style.visibility = "visible";
-        el.style.opacity = String(enterAmt);
-        el.style.transform = `translate(${(box.w / 2 + arc.x - layout.shownW / 2).toFixed(1)}px, ${(layout.centerY + arc.drop + rise - layout.shownH / 2).toFixed(1)}px) rotate(${arc.angle.toFixed(4)}rad)`;
+        const railX = box.w / 2 + arc.x - layout.shownW / 2;
+        const railY = layout.centerY + arc.drop - layout.shownH / 2;
+        let visible = Math.abs(arc.angle) <= 1.3;
+        let opacity = enterAmt;
+        let x = railX;
+        let y = railY + (1 - enterAmt) * box.h * 0.6;
+        let z = 0;
+        let angle = arc.angle;
+        let tiltX = 0;
+        let tiltY = 0;
+        let scale = 1;
+        const temporaryTransform =
+          choreographed &&
+          !reduced &&
+          (curPhase === "lead-ready" ||
+            curPhase === "ready" ||
+            (curPhase === "handoff" && !s.arrivalComplete));
+
+        if (choreographed) {
+          if (curPhase === "waiting") {
+            visible = false;
+          } else if (curPhase === "lead-ready" || curPhase === "ready") {
+            if (i === leadSlot && loadedSlotsRef.current.has(leadSlot)) {
+              if (reduced) {
+                x = railX;
+                y = railY;
+                angle = arc.angle;
+              } else {
+                const pose = arrivalLoadingPose(nowSeconds - s.loadingStartedAt);
+                x = box.w / 2 - layout.shownW / 2 + pose.x * box.w;
+                y =
+                  box.h * ARRIVAL_MOTION_CONFIG.lead.stageAnchorY -
+                  layout.shownH / 2 +
+                  pose.y * box.h;
+                z = pose.z * box.h;
+                angle = pose.angle;
+                tiltX = pose.tiltX;
+                tiltY = pose.tiltY;
+                scale = pose.scale;
+              }
+              opacity = 1;
+            } else {
+              visible = false;
+            }
+          } else if (curPhase === "handoff" && !s.arrivalComplete) {
+            const elapsed = nowSeconds - s.handoffStartedAt;
+            if (i === leadSlot) {
+              const progress = arrivalLeadProgress(elapsed);
+              const pose = arrivalLoadingPose(
+                s.loadingStartedAt ? s.handoffStartedAt - s.loadingStartedAt : 0,
+              );
+              const loadingX = box.w / 2 - layout.shownW / 2 + pose.x * box.w;
+              const loadingY =
+                box.h * ARRIVAL_MOTION_CONFIG.lead.stageAnchorY -
+                layout.shownH / 2 +
+                pose.y * box.h;
+              const loadingZ = pose.z * box.h;
+              x = loadingX + (railX - loadingX) * progress;
+              y = loadingY + (railY - loadingY) * progress;
+              z = loadingZ * (1 - progress);
+              angle = pose.angle + (arc.angle - pose.angle) * progress;
+              tiltX = pose.tiltX * (1 - progress);
+              tiltY = pose.tiltY * (1 - progress);
+              scale = pose.scale + (1 - pose.scale) * progress;
+              opacity = 1;
+            } else {
+              const side = along < 0 ? -1 : 1;
+              const fan = arrivalFanPose(elapsed, arrivalRanks[i], side);
+              const { rotation } = ARRIVAL_MOTION_CONFIG.peers;
+              visible = fan.progress > 0.001 && Math.abs(arc.angle) <= 1.3;
+              opacity = fan.opacity;
+              x =
+                railX +
+                fan.x *
+                  Math.min(
+                    box.w,
+                    Math.abs(arc.x) * ARRIVAL_MOTION_CONFIG.peers.lateralRailCap,
+                  );
+              y = railY + fan.y * box.h;
+              z = fan.z * box.h;
+              angle = arc.angle + side * rotation.angleRadians * (1 - fan.eased);
+              tiltX = -rotation.tiltXRadians * (1 - fan.eased);
+              tiltY = side * rotation.tiltYRadians * (1 - fan.eased);
+              scale = fan.scale;
+            }
+          }
+        }
+
+        el.style.visibility = visible ? "visible" : "hidden";
+        el.style.opacity = String(opacity);
+        el.style.transform = temporaryTransform
+          ? `perspective(${Math.round(box.h * 1.8)}px) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateX(${tiltX.toFixed(4)}rad) rotateY(${tiltY.toFixed(4)}rad) rotate(${angle.toFixed(4)}rad) scale(${scale.toFixed(4)})`
+          : `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${angle.toFixed(4)}rad)`;
         const focusAmt = clamp01(1 - Math.abs(along) / sp);
         const dim = dimRefs.current[i];
         if (dim) dim.style.opacity = String(((1 - focusAmt) * 0.86).toFixed(3));
+      }
+
+      if (arrivalJustCompleted && !s.arrivalCompleteSent) {
+        s.arrivalCompleteSent = true;
+        emitArrivalComplete?.();
       }
 
       const centerSlot = mod(Math.round(s.offset / sp), slots.length);
@@ -201,9 +381,17 @@ export default function FlatDeck(props: DeckStageProps) {
         emitActive(slots[centerSlot]);
       }
 
+      const arrivalBusy = arrivalPhaseBusy(
+        curPhase,
+        curEntered,
+        s.enter,
+        s.arrivalComplete,
+      );
+
       if (
         s.dragging ||
         s.offset !== s.target ||
+        arrivalBusy ||
         ((curIntro || curEntered) && s.enter < 1)
       ) {
         s.raf = requestAnimationFrame(step);
@@ -226,6 +414,10 @@ export default function FlatDeck(props: DeckStageProps) {
     const html = document.documentElement;
     const isUI = (t: EventTarget | null) =>
       t instanceof Element && Boolean(t.closest("a, button, [role='dialog']"));
+    const arrivalLocked = (): boolean => {
+      const { entered: curEntered, arrivalPhase: curPhase } = latestRef.current;
+      return arrivalInteractionsLocked(curPhase, curEntered, s.enter, s.arrivalComplete);
+    };
 
     const hitTest = (cx: number, cy: number): number => {
       const rect = rootRef.current?.getBoundingClientRect();
@@ -250,7 +442,7 @@ export default function FlatDeck(props: DeckStageProps) {
     };
 
     const onDown = (e: PointerEvent) => {
-      if (e.button > 0 || isUI(e.target)) return;
+      if (arrivalLocked() || e.button > 0 || isUI(e.target)) return;
       s.down = true;
       s.moved = 0;
       s.lastX = e.clientX;
@@ -275,7 +467,7 @@ export default function FlatDeck(props: DeckStageProps) {
         s.lastX = e.clientX;
         s.lastT = now;
       }
-      if (e.pointerType === "mouse") {
+      if (e.pointerType === "mouse" && !arrivalLocked()) {
         const hit = isUI(e.target) ? -1 : hitTest(e.clientX, e.clientY);
         html.classList.toggle("tape-over", hit >= 0);
         const proj = hit >= 0 ? slots[hit] : null;
@@ -311,7 +503,7 @@ export default function FlatDeck(props: DeckStageProps) {
     let wheelTimer = 0;
     let wheeling = false;
     const onWheel = (e: WheelEvent) => {
-      if (document.querySelector(".vhs-about, .pj-zoom")) return;
+      if (arrivalLocked() || document.querySelector(".vhs-about, .pj-zoom")) return;
       e.preventDefault();
       if (!wheeling) {
         wheeling = true;
@@ -330,6 +522,7 @@ export default function FlatDeck(props: DeckStageProps) {
 
     const onKey = (e: KeyboardEvent) => {
       if (
+        arrivalLocked() ||
         (e.key !== "ArrowRight" && e.key !== "ArrowLeft") ||
         document.querySelector(".vhs-about, .pj-zoom")
       ) {
@@ -359,7 +552,7 @@ export default function FlatDeck(props: DeckStageProps) {
       html.classList.remove("tape-over");
       wakeRef.current = () => {};
     };
-  }, [layout, box, slots, initialFocus]);
+  }, [layout, box, slots, initialFocus, leadSlot, arrivalRanks, arrivalMaxRank]);
 
   useEffect(() => {
     const s = stateRef.current;
@@ -398,8 +591,8 @@ export default function FlatDeck(props: DeckStageProps) {
                 alt=""
                 draggable={false}
                 decoding="async"
-                onLoad={onImgDone}
-                onError={onImgDone}
+                onLoad={() => onImgDone(slotIdx)}
+                onError={() => onImgDone(slotIdx)}
               />
               <span
                 ref={(el) => {
