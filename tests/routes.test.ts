@@ -155,6 +155,11 @@ test("unknown work slug does not leak a 500", async () => {
 // ---------------------------------------------------------------------------
 
 /** Content assertions derived from the content model, not hardcoded strings. */
+test("HOME no longer links to the retired TEST GRID route", async () => {
+  const html = await (await get("/")).text();
+  assert.doesNotMatch(html, /href="\/test-grid"/);
+});
+
 test("home page renders project titles from the content model", async () => {
   const html = await (await get("/")).text();
   const projects = loadSiteData().home.projects;

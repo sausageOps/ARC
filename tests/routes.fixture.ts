@@ -38,6 +38,7 @@ export const NOT_FOUND_PATHS = [
   "/work",            // parent of the dynamic segment, no index page
   "/work/does-not-exist",
   "/studio",          // known missing legacy route
+  "/test-grid",       // retired experimental route
   "/nope",
   "/profile/nested-unknown",
 ];

@@ -63,11 +63,19 @@ export function createDeckAssetRequests(
   projects: DeckProjectItem[],
   initialFocus: number,
 ): DeckAssetRequest[] {
-  return projects.map((project, index) => ({
-    url: sized(project.sleeve ?? project.cover.src),
-    kind: project.sleeve ? "sleeve" : "cover",
-    lead: index === initialFocus,
-  }));
+  return projects.flatMap((project, index) => {
+    const lead = index === initialFocus;
+    if (project.jewelCase) {
+      return [...new Set([project.jewelCase.caseArtwork, project.jewelCase.cdArtwork])].map(
+        (url) => ({ url, kind: "sleeve" as const, lead }),
+      );
+    }
+    return [{
+      url: sized(project.sleeve ?? project.cover.src),
+      kind: project.sleeve ? "sleeve" as const : "cover" as const,
+      lead,
+    }];
+  });
 }
 
 /** Starts the lead request first while allowing every asset to settle independently. */
