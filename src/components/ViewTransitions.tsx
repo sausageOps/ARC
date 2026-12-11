@@ -2,7 +2,12 @@
 
 import { useEffect, useLayoutEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { canTransition, pageArrived, transitionTo } from "@/lib/transitions";
+import {
+  canTransition,
+  pageArrived,
+  transitionHistoryNavigation,
+  transitionTo,
+} from "@/lib/transitions";
 
 let currentPath = "";
 let replayingPop = false;
@@ -27,7 +32,7 @@ export default function ViewTransitions() {
       }
       e.stopImmediatePropagation();
       const state = e.state;
-      transitionTo(() => {
+      void transitionHistoryNavigation(() => {
         replayingPop = true;
         window.dispatchEvent(new PopStateEvent("popstate", { state }));
         replayingPop = false;

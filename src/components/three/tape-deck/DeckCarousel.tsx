@@ -8,7 +8,7 @@
  * physics, per-frame drive updates, and the shared drives pool. Asset request
  * caching lives in ./assets; approved arrival tuning lives in arrival-motion.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import ClearTape, { type TapeDrive } from "@/components/three/ClearTape";
@@ -51,6 +51,7 @@ import type { DeckStageProps } from "./types";
 const drivesPool: TapeDrive[] = [];
 const getDrive = (idx: number): TapeDrive =>
   (drivesPool[idx] ??= { speed: 0, out: 0, lit: 0 });
+const JewelCase = lazy(() => import("@/components/jewel-case/JewelCase"));
 
 type DeckCarouselProps = Omit<DeckStageProps, "onReady" | "paused"> & {
   onAssetsReady: () => void;
@@ -90,15 +91,37 @@ function DeckCarousel({
   const announcedLeadRef = useRef(false);
   const announcedAssetsRef = useRef(false);
   const [leadVisualReady, setLeadVisualReady] = useState(false);
+  const leadVisualReadyRef = useRef(false);
   const [preparedSlots, setPreparedSlots] = useState<ReadonlySet<number>>(
     () => new Set(),
   );
-  const handleLeadPrepared = useCallback(() => setLeadVisualReady(true), []);
+  const preparedSlotsRef = useRef(new Set<number>());
+  const sourcesCompleteRef = useRef(false);
+  const requiredSlotsRef = useRef(0);
+  const handleLeadPrepared = useCallback(() => {
+    leadVisualReadyRef.current = true;
+    setLeadVisualReady(true);
+    if (!announcedLeadRef.current) {
+      announcedLeadRef.current = true;
+      leadReadyRef.current?.();
+    }
+    invalidate();
+  }, [invalidate]);
   const handleSlotPrepared = useCallback((slotIndex: number) => {
-    setPreparedSlots((previous) =>
-      previous.has(slotIndex) ? previous : new Set(previous).add(slotIndex),
-    );
-  }, []);
+    if (preparedSlotsRef.current.has(slotIndex)) return;
+    const next = new Set(preparedSlotsRef.current).add(slotIndex);
+    preparedSlotsRef.current = next;
+    setPreparedSlots(next);
+    if (
+      sourcesCompleteRef.current &&
+      arrivalArtworkReady(true, next, requiredSlotsRef.current) &&
+      !announcedAssetsRef.current
+    ) {
+      announcedAssetsRef.current = true;
+      assetsReadyRef.current();
+    }
+    invalidate();
+  }, [invalidate]);
 
   useEffect(() => {
     leadReadyRef.current = onLeadReady;
@@ -124,29 +147,31 @@ function DeckCarousel({
 
   const sourceReadyByProject = useMemo(
     () =>
-      assetRequests.map((request) =>
-        request.kind === "cover"
-          ? assets.covers.has(request.url)
-          : assets.sleeves.has(request.url),
-      ),
-    [assetRequests, assets.covers, assets.sleeves],
+      projects.map((project) => {
+        if (project.jewelCase) {
+          return [project.jewelCase.caseArtwork, project.jewelCase.cdArtwork].every((url) =>
+            assets.sleeves.has(url),
+          );
+        }
+        const url = sized(project.sleeve ?? project.cover.src);
+        return project.sleeve
+          ? assets.sleeves.has(url)
+          : assets.covers.has(url);
+      }),
+    [projects, assets.covers, assets.sleeves],
   );
   const leadSourceAvailable = sourceReadyByProject[initialFocus] ?? false;
   const sleeveMap = useMemo(
-    () =>
-      new Map(
-        projects.flatMap((project) => {
-          if (!project.sleeve) return [];
-          const image = assets.sleeves.get(sized(project.sleeve));
-          return image ? [[sized(project.sleeve), image] as const] : [];
-        }),
-      ),
-    [projects, assets.sleeves],
+    () => new Map([...assets.sleeves].filter((entry): entry is [string, HTMLImageElement] => Boolean(entry[1]))),
+    [assets.sleeves],
   );
   // Source availability is not visual readiness. SleeveMesh reports only once
   // its finished artwork texture has been uploaded and its material committed.
-  const leadAvailable = leadVisualReady && leadSourceAvailable;
+  const leadAvailable = (leadVisualReady || leadVisualReadyRef.current) && leadSourceAvailable;
   const sourcesComplete = sourceReadyByProject.every(Boolean);
+  sourcesCompleteRef.current = sourcesComplete;
+  requiredSlotsRef.current =
+    Math.ceil(Math.max(5, projects.length) / projects.length) * projects.length;
 
   useEffect(() => {
     if (!leadAvailable || announcedLeadRef.current) return;
@@ -311,6 +336,7 @@ function DeckCarousel({
     const s = stateRef.current;
     const arrivalLocked = (): boolean => {
       const { entered: curEntered, phase } = arrivalRef.current;
+      if (phase === "complete") return false;
       return arrivalInteractionsLocked(
         phase,
         curEntered,
@@ -821,6 +847,7 @@ function DeckCarousel({
     <>
       {slots.map((slot, idx) => {
         const proj = projects[slot.project];
+        const jewelCase = proj.jewelCase;
         return (
           <group
             key={idx}
@@ -834,29 +861,50 @@ function DeckCarousel({
                 innerRefs.current[idx] = el;
               }}
             >
-              <ClearTape
-                image={coverTextures[slot.project]}
-                focus={proj.cover.focus}
-                index={slot.project}
-                progress={slot.progress}
-                quarter={layout.quarter}
-                drive={getDrive(idx)}
-                lite={true}
-              />
-              <SleeveMesh
-                image={coverTextures[slot.project]}
-                focus={proj.cover.focus}
-                design={proj.sleeve ? sleeveMap.get(sized(proj.sleeve)) : undefined}
-                index={slot.project}
-                quarter={layout.quarter}
-                drive={getDrive(idx)}
-                priority={priorities[idx]}
-                sourceReady={sourceReadyByProject[slot.project] ?? false}
-                onPrepared={() => {
-                  if (idx === startSlot) handleLeadPrepared();
-                  handleSlotPrepared(idx);
-                }}
-              />
+              {jewelCase ? (
+                sourceReadyByProject[slot.project] && (
+                  <Suspense fallback={null}>
+                    <JewelCase
+                      config={jewelCase}
+                      projectLabel={jewelCase.caseLabel}
+                      caseArtwork={sleeveMap.get(jewelCase.caseArtwork) ?? null}
+                      cdArtwork={sleeveMap.get(jewelCase.cdArtwork) ?? null}
+                      drive={getDrive(idx)}
+                      quarter={layout.quarter}
+                      onPrepared={() => {
+                        if (idx === startSlot) handleLeadPrepared();
+                        handleSlotPrepared(idx);
+                      }}
+                    />
+                  </Suspense>
+                )
+              ) : (
+                <>
+                  <ClearTape
+                    image={coverTextures[slot.project]}
+                    focus={proj.cover.focus}
+                    index={slot.project}
+                    progress={slot.progress}
+                    quarter={layout.quarter}
+                    drive={getDrive(idx)}
+                    lite={true}
+                  />
+                  <SleeveMesh
+                    image={coverTextures[slot.project]}
+                    focus={proj.cover.focus}
+                    design={proj.sleeve ? sleeveMap.get(sized(proj.sleeve)) : undefined}
+                    index={slot.project}
+                    quarter={layout.quarter}
+                    drive={getDrive(idx)}
+                    priority={priorities[idx]}
+                    sourceReady={sourceReadyByProject[slot.project] ?? false}
+                    onPrepared={() => {
+                      if (idx === startSlot) handleLeadPrepared();
+                      handleSlotPrepared(idx);
+                    }}
+                  />
+                </>
+              )}
             </group>
           </group>
         );

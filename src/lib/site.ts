@@ -8,12 +8,12 @@
  *   1. NEXT_PUBLIC_SITE_URL           — production / staging canonical URL
  *   2. VERCEL_PROJECT_PRODUCTION_URL  — Vercel-provided production host
  *   3. VERCEL_URL                     — Vercel-provided preview host
- *   4. http://localhost:3000          — DEVELOPMENT ONLY fallback
+ *   4. http://localhost:3000          — last-resort build/preview fallback
  *
- * The localhost fallback is never silently used as a production canonical:
- * `isLocalhostFallback` is exported so routes can omit or flag canonical
- * output, and `assertProductionSiteUrl()` fails a production build if the
- * deployment URL was not configured.
+ * When no deployment URL is configured, `isLocalhostFallback` lets routes
+ * omit the robots sitemap reference and emit a warning. `SITE_URL` still uses
+ * the local fallback for build-time metadata and sitemap generation, so every
+ * deployment must set a real canonical origin.
  */
 
 export const SITE_NAME = "Arc ©'26";
@@ -105,5 +105,5 @@ export function isProductionDeployment(): boolean {
 export const SITE_URL_WARNING = isLocalhostFallback
   ? "NEXT_PUBLIC_SITE_URL is not set: falling back to " +
     DEV_FALLBACK_ORIGIN +
-    " (development only). Set NEXT_PUBLIC_SITE_URL before deploying."
+    " (fallback only). Set NEXT_PUBLIC_SITE_URL before deploying."
   : null;

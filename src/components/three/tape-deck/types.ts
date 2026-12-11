@@ -7,6 +7,7 @@
  * the first-load choreography while repeat visits keep using the legacy rail.
  */
 import type { FocusPoint } from "@/data/content";
+import type { HomeJewelCaseRenderConfig } from "@/data/home-jewel-cases";
 import type { DeckArrivalPhase } from "@/lib/arrival";
 
 export type { DeckArrivalPhase } from "@/lib/arrival";
@@ -20,6 +21,8 @@ export interface DeckProjectItem {
     focus?: FocusPoint | null;
   };
   sleeve?: string;
+  /** Resolved from HOME's single jewel-case configuration; absent for legacy items. */
+  jewelCase?: HomeJewelCaseRenderConfig;
 }
 
 export interface DeckStageProps {

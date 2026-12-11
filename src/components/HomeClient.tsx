@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import CursorCaption from "@/components/CursorCaption";
 import VhsLoader from "@/components/VhsLoader";
+import { resolveHomeJewelCases } from "@/data/home-jewel-cases";
 import {
   BwToggle,
   CONTACT_EMAIL,
@@ -91,6 +92,7 @@ function useSwappedProject(active: HomeProject | undefined) {
 }
 
 export default function HomeClient({ projects }: { projects: HomeProject[] }) {
+  const homeCases = useMemo(() => resolveHomeJewelCases(projects), [projects]);
   const router = useRouter();
   const loadProgress = useLoadProgress();
   const [arrival, dispatchArrival] = useReducer(
@@ -155,22 +157,23 @@ export default function HomeClient({ projects }: { projects: HomeProject[] }) {
   }, [textIn]);
 
   const [focusIndex, setFocusIndex] = useState(0);
+  const tapeStorageKey = TAPE_STORAGE_KEY;
 
   useEffect(() => {
     try {
-      const saved = sessionStorage.getItem(TAPE_STORAGE_KEY);
-      const idx = projects.findIndex((p) => p.slug === saved);
+      const saved = sessionStorage.getItem(tapeStorageKey);
+      const idx = homeCases.findIndex((project) => project.slug === saved);
       if (idx > 0) setFocusIndex(idx);
     } catch {}
-  }, [projects]);
+  }, [homeCases, tapeStorageKey]);
 
   useEffect(() => {
     try {
-      if (projects[focusIndex]) {
-        sessionStorage.setItem(TAPE_STORAGE_KEY, projects[focusIndex].slug);
+      if (homeCases[focusIndex]) {
+        sessionStorage.setItem(tapeStorageKey, homeCases[focusIndex].slug);
       }
     } catch {}
-  }, [focusIndex, projects]);
+  }, [focusIndex, homeCases, tapeStorageKey]);
 
   const sastClock = useSastClock();
   const counterRef = useRef<HTMLSpanElement | null>(null);
@@ -192,36 +195,39 @@ export default function HomeClient({ projects }: { projects: HomeProject[] }) {
 
   const deckProjects = useMemo(
     () =>
-      projects.map((p) => ({
-        slug: p.slug,
-        title: p.title,
-        year: p.year,
-        cover: { src: p.cover.src, focus: p.cover.focus },
-        sleeve: p.sleeve?.src,
+      homeCases.map((project) => ({
+        slug: project.slug,
+        title: project.title,
+        year: project.year,
+        cover: { src: project.cover.src, focus: project.cover.focus },
+        sleeve: project.sleeve?.src,
+        jewelCase: project.jewelCase,
       })),
-    [projects],
+    [homeCases],
   );
 
   const handleOpen = useCallback(
-    (idx: number) => transitionTo(() => router.push(`/work/${projects[idx].slug}`)),
-    [router, projects],
+    (idx: number) => {
+      transitionTo(() => router.push(`/work/${homeCases[idx].slug}`));
+    },
+    [router, homeCases],
   );
 
-  const activeProject = projects[focusIndex] ?? projects[0];
+  const activeProject = homeCases[focusIndex] ?? homeCases[0];
   const { shown, leaving } = useSwappedProject(activeProject);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
   const liveRegionRef = useRef<HTMLParagraphElement | null>(null);
   const handleSettle = useCallback(
     (idx: number) => {
-      const p = projects[idx];
-      if (liveRegionRef.current && p) {
-        liveRegionRef.current.textContent = formatProjectLabel(p, idx);
+      const project = homeCases[idx];
+      if (liveRegionRef.current && project) {
+        liveRegionRef.current.textContent = formatProjectLabel(project, idx);
       }
-      if (p) router.prefetch(`/work/${p.slug}`);
+      if (project) router.prefetch(`/work/${project.slug}`);
       setTimerStarted(true);
     },
-    [projects, router],
+    [homeCases, router],
   );
 
   const [centerBox, setCenterBox] = useState<{
@@ -231,7 +237,11 @@ export default function HomeClient({ projects }: { projects: HomeProject[] }) {
   } | null>(null);
 
   return (
-    <div className="tv" data-arrival-phase={arrivalPhase} data-deck-ready={deckReady}>
+    <div
+      className="tv"
+      data-arrival-phase={arrivalPhase}
+      data-deck-ready={deckReady}
+    >
       <main className="vhs">
         <div className="vhs-crt" aria-hidden={true}>
           <CrtLines />

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { DeckStageProps } from "@/components/three/TapeDeck3D";
+import { plasticScratchSvgDataUrl } from "@/components/jewel-case/scratch-pattern";
 import { markArrivalSlotLoaded } from "@/lib/arrival";
 import {
   ARRIVAL_MOTION_CONFIG,
@@ -49,7 +50,23 @@ export default function FlatDeck(props: DeckStageProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
   const dimRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const discRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const discProgressRef = useRef<number[]>([]);
+  const scratchByProject = useMemo(
+    () => new Map(projects.flatMap((project) => project.jewelCase ? [
+      [
+        project.slug,
+        plasticScratchSvgDataUrl(
+          project.jewelCase.projectId,
+          project.jewelCase.scratchSeed,
+          project.jewelCase.scratchVariation,
+        ),
+      ] as const,
+    ] : [])),
+    [projects],
+  );
   const loadedSlotsRef = useRef(new Set<number>());
+  const loadedImagesRef = useRef(new Map<number, Set<string>>());
   const wakeRef = useRef<() => void>(() => {});
 
   const slots = useMemo(
@@ -100,7 +117,16 @@ export default function FlatDeck(props: DeckStageProps) {
   const announcedLead = useRef(false);
   const announcedReady = useRef(false);
   const onImgDone = useCallback(
-    (slotIdx: number) => {
+    (slotIdx: number, assetKey: string) => {
+      const settledImages = loadedImagesRef.current.get(slotIdx) ?? new Set<string>();
+      settledImages.add(assetKey);
+      loadedImagesRef.current.set(slotIdx, settledImages);
+      const project = projects[slots[slotIdx]];
+      const needsBothArtworkSources = Boolean(
+        project?.jewelCase &&
+        project.jewelCase.caseArtwork !== project.jewelCase.cdArtwork,
+      );
+      if (needsBothArtworkSources && settledImages.size < 2) return;
       const loaded = markArrivalSlotLoaded(
         loadedSlotsRef.current,
         slotIdx,
@@ -118,7 +144,7 @@ export default function FlatDeck(props: DeckStageProps) {
       }
       wakeRef.current();
     },
-    [leadSlot, slots.length, onLeadReady, onReady],
+    [leadSlot, onLeadReady, onReady, projects, slots],
   );
 
   const stateRef = useRef({
@@ -265,6 +291,12 @@ export default function FlatDeck(props: DeckStageProps) {
         s.enter = reduced ? 1 : Math.min(1, s.enter + dt / ENTER_SECONDS);
       }
 
+      let peekMoving = false;
+      const finalState =
+        !choreographed ||
+        curPhase === "complete" ||
+        curPhase === "degraded" ||
+        s.arrivalComplete;
       for (let i = 0; i < slots.length; i++) {
         const el = itemRefs.current[i];
         if (!el) continue;
@@ -368,6 +400,24 @@ export default function FlatDeck(props: DeckStageProps) {
         const focusAmt = clamp01(1 - Math.abs(along) / sp);
         const dim = dimRefs.current[i];
         if (dim) dim.style.opacity = String(((1 - focusAmt) * 0.86).toFixed(3));
+
+        const project = projects[slots[i]];
+        const disc = discRefs.current[i];
+        if (disc && project.jewelCase) {
+          const centered = Math.abs(along) < 0.12 * sp;
+          const shouldPeek =
+            finalState && centered && !s.dragging && s.enter > 0.95 && visible;
+          const goal = shouldPeek ? 1 : 0;
+          const current = discProgressRef.current[i] ?? 0;
+          const next = reduced
+            ? goal
+            : current + (goal - current) * (1 - Math.exp(-dt * (goal ? 2.2 : 4)));
+          const settled = Math.abs(next - goal) < 0.001 ? goal : next;
+          discProgressRef.current[i] = settled;
+          disc.style.opacity = settled.toFixed(3);
+          disc.style.transform = `translate3d(0, ${(settled * 22).toFixed(2)}%, 0)`;
+          if (Math.abs(settled - goal) > 0.001) peekMoving = true;
+        }
       }
 
       if (arrivalJustCompleted && !s.arrivalCompleteSent) {
@@ -391,6 +441,7 @@ export default function FlatDeck(props: DeckStageProps) {
       if (
         s.dragging ||
         s.offset !== s.target ||
+        peekMoving ||
         arrivalBusy ||
         ((curIntro || curEntered) && s.enter < 1)
       ) {
@@ -552,7 +603,7 @@ export default function FlatDeck(props: DeckStageProps) {
       html.classList.remove("tape-over");
       wakeRef.current = () => {};
     };
-  }, [layout, box, slots, initialFocus, leadSlot, arrivalRanks, arrivalMaxRank]);
+  }, [layout, box, projects, slots, initialFocus, leadSlot, arrivalRanks, arrivalMaxRank]);
 
   useEffect(() => {
     const s = stateRef.current;
@@ -573,6 +624,8 @@ export default function FlatDeck(props: DeckStageProps) {
       {layout &&
         slots.map((projIdx, slotIdx) => {
           const p = projects[projIdx];
+          const caseArtwork = p.jewelCase?.caseArtwork ?? p.sleeve ?? p.cover.src;
+          const cdArtwork = p.jewelCase?.cdArtwork ?? caseArtwork;
           return (
             <div
               key={slotIdx}
@@ -586,14 +639,54 @@ export default function FlatDeck(props: DeckStageProps) {
                 visibility: "hidden",
               }}
             >
-              <img
-                src={sized(p.sleeve ?? p.cover.src)}
-                alt=""
-                draggable={false}
-                decoding="async"
-                onLoad={() => onImgDone(slotIdx)}
-                onError={() => onImgDone(slotIdx)}
-              />
+              {p.jewelCase ? (
+                <div className="flat-jewel-case" data-project={p.slug}>
+                  <span
+                    ref={(el) => {
+                      discRefs.current[slotIdx] = el;
+                    }}
+                    className="flat-jewel-disc"
+                    aria-hidden="true"
+                  >
+                    <img
+                      className="flat-jewel-disc-art"
+                      src={cdArtwork}
+                      alt=""
+                      aria-hidden={true}
+                      draggable={false}
+                      decoding="async"
+                      onLoad={() => onImgDone(slotIdx, "cd")}
+                      onError={() => onImgDone(slotIdx, "cd")}
+                    />
+                    <i />
+                  </span>
+                  <img
+                    className="flat-jewel-art"
+                    src={caseArtwork}
+                    alt=""
+                    draggable={false}
+                    decoding="async"
+                    onLoad={() => onImgDone(slotIdx, "case")}
+                    onError={() => onImgDone(slotIdx, "case")}
+                  />
+                  <span
+                    className="flat-jewel-scratches"
+                    style={{ backgroundImage: `url("${scratchByProject.get(p.slug)}")` }}
+                    aria-hidden="true"
+                  />
+                  <span className="flat-jewel-lid" aria-hidden="true" />
+                  <span className="flat-jewel-spine" aria-hidden="true" />
+                </div>
+              ) : (
+                <img
+                  src={sized(p.sleeve ?? p.cover.src)}
+                  alt=""
+                  draggable={false}
+                  decoding="async"
+                  onLoad={() => onImgDone(slotIdx, "artwork")}
+                  onError={() => onImgDone(slotIdx, "artwork")}
+                />
+              )}
               <span
                 ref={(el) => {
                   dimRefs.current[slotIdx] = el;

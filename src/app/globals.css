@@ -1368,6 +1368,97 @@ html.tape-over {
   height: 100%;
   display: block;
 }
+.flat-jewel-case {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  border: 1px solid #ffffff70;
+  border-radius: 2.2% / 1.3%;
+  background: linear-gradient(140deg, #38383d, #111114 42%, #242429 100%);
+  box-shadow: inset 0 0 0 1px #ffffff18, 0 1.3vh 3vh #0009;
+  transform: translateZ(0);
+}
+.flat-jewel-art {
+  position: absolute;
+  z-index: 3;
+  inset: 2.5% 2.8%;
+  width: 94.4% !important;
+  height: 95% !important;
+  object-fit: contain !important;
+  box-shadow: 0 0 0 1px #0008;
+}
+.flat-jewel-disc {
+  position: absolute;
+  z-index: 2;
+  left: 4%;
+  top: 32.5%;
+  width: 92%;
+  height: 61%;
+  border-radius: 50%;
+  opacity: 0;
+  overflow: hidden;
+  background: radial-gradient(circle at 48% 45%, #e3e5e9 0%, #747b84 27%, #d3d6dc 49%, #737a84 72%, #d5d7db 100%);
+  box-shadow: 0 0 0 1px #e8edf0aa, 0 0 14px #fff8;
+  will-change: transform, opacity;
+}
+.flat-jewel-disc::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, #101216 0 5%, #d9dde3 5.5% 6.2%, transparent 6.7% 9%, #ffffff9c 9.5% 10.3%, transparent 10.8% 37%, #ffffff70 37.5% 38.1%, transparent 38.7% 63%, #ffffff90 63.5% 64.2%, transparent 64.8% 78%, #ffffffb8 78.5% 79.2%, transparent 79.8%), conic-gradient(from 18deg, #ffffff66, #31384444, #ffffffaa, #46505d55, #ffffff77, #242a3344, #ffffff66);
+  mix-blend-mode: screen;
+}
+.flat-jewel-disc-art {
+  position: absolute;
+  z-index: 1;
+  inset: 11%;
+  width: 78%;
+  height: 78%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.flat-jewel-disc i {
+  position: absolute;
+  left: 44%;
+  top: 44%;
+  width: 12%;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #08090b 0 36%, #b9bec5 40% 58%, #444951 64% 100%);
+  box-shadow: 0 0 2px #000;
+}
+.flat-jewel-scratches,
+.flat-jewel-lid {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.flat-jewel-scratches {
+  opacity: .38;
+  background-size: 100% 100%;
+  mix-blend-mode: screen;
+}
+.flat-jewel-lid {
+  border: 1px solid #f5f8ff45;
+  background: linear-gradient(117deg, #ffffff1c 0%, transparent 18%, #ffffff08 34%, transparent 63%, #ffffff12 83%, transparent 100%);
+  box-shadow: inset 0 0 10px #f6f8ff24, inset 0 0 0 4px #ffffff08;
+}
+.flat-jewel-spine {
+  position: absolute;
+  z-index: 5;
+  left: 1.2%;
+  top: 1.2%;
+  bottom: 1.2%;
+  width: 2%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #ffffff60, #16171b77 48%, #ffffff32);
+  box-shadow: 1px 0 2px #0008;
+  pointer-events: none;
+}
 .flat-dim {
   opacity: 0;
   background: #000;
