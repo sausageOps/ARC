@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import CursorCaption from "@/components/CursorCaption";
 import VhsLoader from "@/components/VhsLoader";
-import { resolveHomeJewelCases } from "@/data/home-jewel-cases";
 import {
   BwToggle,
   CONTACT_EMAIL,
@@ -92,8 +91,14 @@ function useSwappedProject(active: HomeProject | undefined) {
 }
 
 export default function HomeClient({ projects }: { projects: HomeProject[] }) {
-  const homeCases = useMemo(() => resolveHomeJewelCases(projects), [projects]);
   const router = useRouter();
+  const [caseStyle, setCaseStyle] = useState<"dvd" | "vhs">("dvd");
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "development") return;
+    if (new URLSearchParams(window.location.search).get("case") === "vhs") {
+      setCaseStyle("vhs");
+    }
+  }, []);
   const loadProgress = useLoadProgress();
   const [arrival, dispatchArrival] = useReducer(
     arrivalReducer,
@@ -162,18 +167,18 @@ export default function HomeClient({ projects }: { projects: HomeProject[] }) {
   useEffect(() => {
     try {
       const saved = sessionStorage.getItem(tapeStorageKey);
-      const idx = homeCases.findIndex((project) => project.slug === saved);
+      const idx = projects.findIndex((project) => project.slug === saved);
       if (idx > 0) setFocusIndex(idx);
     } catch {}
-  }, [homeCases, tapeStorageKey]);
+  }, [projects, tapeStorageKey]);
 
   useEffect(() => {
     try {
-      if (homeCases[focusIndex]) {
-        sessionStorage.setItem(tapeStorageKey, homeCases[focusIndex].slug);
+      if (projects[focusIndex]) {
+        sessionStorage.setItem(tapeStorageKey, projects[focusIndex].slug);
       }
     } catch {}
-  }, [focusIndex, homeCases, tapeStorageKey]);
+  }, [focusIndex, projects, tapeStorageKey]);
 
   const sastClock = useSastClock();
   const counterRef = useRef<HTMLSpanElement | null>(null);
@@ -195,39 +200,40 @@ export default function HomeClient({ projects }: { projects: HomeProject[] }) {
 
   const deckProjects = useMemo(
     () =>
-      homeCases.map((project) => ({
+      projects.map((project) => ({
         slug: project.slug,
         title: project.title,
+        description: project.description,
+        discipline: project.discipline,
         year: project.year,
         cover: { src: project.cover.src, focus: project.cover.focus },
         sleeve: project.sleeve?.src,
-        jewelCase: project.jewelCase,
       })),
-    [homeCases],
+    [projects],
   );
 
   const handleOpen = useCallback(
     (idx: number) => {
-      transitionTo(() => router.push(`/work/${homeCases[idx].slug}`));
+      transitionTo(() => router.push(`/work/${projects[idx].slug}`));
     },
-    [router, homeCases],
+    [router, projects],
   );
 
-  const activeProject = homeCases[focusIndex] ?? homeCases[0];
+  const activeProject = projects[focusIndex] ?? projects[0];
   const { shown, leaving } = useSwappedProject(activeProject);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
   const liveRegionRef = useRef<HTMLParagraphElement | null>(null);
   const handleSettle = useCallback(
     (idx: number) => {
-      const project = homeCases[idx];
+      const project = projects[idx];
       if (liveRegionRef.current && project) {
         liveRegionRef.current.textContent = formatProjectLabel(project, idx);
       }
       if (project) router.prefetch(`/work/${project.slug}`);
       setTimerStarted(true);
     },
-    [homeCases, router],
+    [projects, router],
   );
 
   const [centerBox, setCenterBox] = useState<{
@@ -326,6 +332,7 @@ export default function HomeClient({ projects }: { projects: HomeProject[] }) {
           {mode === "flat" && (
             <FlatDeck
               projects={deckProjects}
+              caseStyle={caseStyle}
               intro={spiralIn}
               entered={alreadyVisited}
               hidden={false}
@@ -345,6 +352,7 @@ export default function HomeClient({ projects }: { projects: HomeProject[] }) {
           {mode === "3d" && (
             <TapeDeck3D
               projects={deckProjects}
+              caseStyle={caseStyle}
               intro={spiralIn}
               entered={alreadyVisited}
               hidden={false}

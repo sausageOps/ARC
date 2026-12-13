@@ -65,11 +65,6 @@ export function createDeckAssetRequests(
 ): DeckAssetRequest[] {
   return projects.flatMap((project, index) => {
     const lead = index === initialFocus;
-    if (project.jewelCase) {
-      return [...new Set([project.jewelCase.caseArtwork, project.jewelCase.cdArtwork])].map(
-        (url) => ({ url, kind: "sleeve" as const, lead }),
-      );
-    }
     return [{
       url: sized(project.sleeve ?? project.cover.src),
       kind: project.sleeve ? "sleeve" as const : "cover" as const,

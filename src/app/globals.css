@@ -1368,6 +1368,118 @@ html.tape-over {
   height: 100%;
   display: block;
 }
+.flat-dvd-disc {
+  position: absolute;
+  z-index: 1;
+  left: 5.6%;
+  top: 1.5%;
+  width: 88.8%;
+  height: 63.2%;
+  overflow: hidden;
+  border-radius: 50%;
+  background-color: #a3a8ae;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  box-shadow: inset 0 0 0 1px #f1f3f577, 0 1px 3px #000b;
+}
+.flat-dvd-disc::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 1.5%;
+  border: 1px solid #e5e8eb70;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle,
+    transparent 0 6.3%,
+    #343a4030 6.7% 7.1%,
+    #f0f2f225 7.4% 7.8%,
+    transparent 8.1% 13.5%
+  );
+  box-shadow: inset 0 0 0 1px #ffffff20;
+  pointer-events: none;
+}
+.flat-dvd-disc i {
+  position: absolute;
+  z-index: 2;
+  left: 43.75%;
+  top: 43.75%;
+  width: 12.5%;
+  height: 12.5%;
+  border: 1px solid #e4e7ea;
+  border-radius: 50%;
+  background: radial-gradient(circle, #17191b 0 36%, #c5c9ce 42% 50%, #747b82 56% 74%, #e1e4e7 82% 100%);
+  box-shadow: 0 0 0 1px #545a60;
+}
+.flat-dvd-case {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  overflow: hidden;
+  border: 1px solid #090a0b;
+  border-radius: 1.6% / 1.1%;
+  background: linear-gradient(115deg, #3b3e42 0%, #25272a 32%, #141618 100%);
+  box-shadow: 1px 1px 0 #090a0c, 2px 3px 0 #101214, inset 0 0 0 1px #ffffff26, 0 1.4vh 3.2vh #0009;
+  transform: translateZ(0);
+}
+.flat-dvd-case::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset: 0.8%;
+  border: 1px solid #ffffff25;
+  border-radius: 1.2% / 0.9%;
+  box-shadow: inset 0 0 0 1px #0008, inset 1px 1px 0 #ffffff10;
+  pointer-events: none;
+}
+.flat-dvd-case::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  top: 1%;
+  bottom: 1%;
+  left: 3.2%;
+  width: max(1px, 0.45%);
+  background: linear-gradient(90deg, #090a0c, #ffffff27 45%, #121416);
+  box-shadow: 1px 0 2px #0009;
+  pointer-events: none;
+}
+.flat-dvd-cover {
+  position: absolute;
+  inset: 2.4% 3.2%;
+  width: 93.6% !important;
+  height: 95.2% !important;
+  object-fit: contain !important;
+  background: #17191b;
+  box-shadow: 0 0 0 1px #0009;
+}
+.flat-dvd-spine {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3.2%;
+  min-width: 3px;
+  overflow: hidden;
+  color: #e7e5df;
+  background: linear-gradient(90deg, #34373a, #17191b 65%, #3a3c3f);
+  box-shadow: inset -1px 0 #ffffff30, 1px 0 2px #0009;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  white-space: nowrap;
+  text-align: center;
+  font: 500 clamp(7px, 0.85vw, 12px) / 1 Arial, sans-serif;
+  letter-spacing: 0.02em;
+  padding: 0.5% 0;
+}
+.flat-dvd-back {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #ffffff18;
+  pointer-events: none;
+}
 .flat-jewel-case {
   position: absolute;
   inset: 0;

@@ -8,11 +8,16 @@
  * physics, per-frame drive updates, and the shared drives pool. Asset request
  * caching lives in ./assets; approved arrival tuning lives in arrival-motion.
  */
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import ClearTape, { type TapeDrive } from "@/components/three/ClearTape";
+import DvdCase, {
+  DVD_CASE_DIMENSIONS,
+  DVD_CASE_PEEK_DISTANCE,
+} from "./DvdCase";
 import { arrivalArtworkReady } from "@/lib/arrival";
+import { advanceDvdPeek, shouldDvdPeek } from "@/lib/dvd-peek";
 import { unbendPoint } from "@/lib/bend";
 import {
   ARRIVAL_MOTION_CONFIG,
@@ -51,7 +56,6 @@ import type { DeckStageProps } from "./types";
 const drivesPool: TapeDrive[] = [];
 const getDrive = (idx: number): TapeDrive =>
   (drivesPool[idx] ??= { speed: 0, out: 0, lit: 0 });
-const JewelCase = lazy(() => import("@/components/jewel-case/JewelCase"));
 
 type DeckCarouselProps = Omit<DeckStageProps, "onReady" | "paused"> & {
   onAssetsReady: () => void;
@@ -59,6 +63,7 @@ type DeckCarouselProps = Omit<DeckStageProps, "onReady" | "paused"> & {
 
 function DeckCarousel({
   projects,
+  caseStyle = "dvd",
   intro,
   entered = false,
   hidden,
@@ -148,11 +153,6 @@ function DeckCarousel({
   const sourceReadyByProject = useMemo(
     () =>
       projects.map((project) => {
-        if (project.jewelCase) {
-          return [project.jewelCase.caseArtwork, project.jewelCase.cdArtwork].every((url) =>
-            assets.sleeves.has(url),
-          );
-        }
         const url = sized(project.sleeve ?? project.cover.src);
         return project.sleeve
           ? assets.sleeves.has(url)
@@ -220,7 +220,16 @@ function DeckCarousel({
     assetsReadyRef.current();
   }, [artworkReady]);
 
-  const layout = useMemo(() => measure(size.width, size.height), [size.width, size.height]);
+  const layout = useMemo(() => {
+    if (caseStyle === "vhs") return measure(size.width, size.height);
+    return measure(
+      size.width,
+      size.height,
+      DVD_CASE_DIMENSIONS.width,
+      DVD_CASE_DIMENSIONS.height,
+      DVD_CASE_PEEK_DISTANCE,
+    );
+  }, [caseStyle, size.width, size.height]);
   const reducedMotion = useMemo(prefersReducedMotion, []);
 
   const worldPerPx = (20 * Math.tan(THREE.MathUtils.degToRad(7))) / size.height;
@@ -354,9 +363,16 @@ function DeckCarousel({
       const lx = x - rect.left - rect.width / 2;
       const ly = y - rect.top;
       const scale = layout.tapeW / TAPE.w;
-      const peek = layout.quarter ? PEEK.quarter : PEEK.wide;
-      const halfW = (layout.quarter ? CASE.h : CASE.w) / 2;
-      const halfH = (layout.quarter ? CASE.w : CASE.h) / 2;
+      const isDvd = caseStyle !== "vhs";
+      const caseLongSide = isDvd ? DVD_CASE_DIMENSIONS.width : CASE.w;
+      const caseShortSide = isDvd ? DVD_CASE_DIMENSIONS.height : CASE.h;
+      const peek = isDvd
+        ? DVD_CASE_PEEK_DISTANCE
+        : layout.quarter
+          ? PEEK.quarter
+          : PEEK.wide;
+      const halfW = (layout.quarter ? caseShortSide : caseLongSide) / 2;
+      const halfH = (layout.quarter ? caseLongSide : caseShortSide) / 2;
 
       for (let i = 0; i < slots.length; i++) {
         const arc = onArc(distOf(i), layout.arcR);
@@ -537,7 +553,7 @@ function DeckCarousel({
         onHover(null);
       }
     };
-  }, [gl, layout, slots, snapToSlot, hidden, onOpen, onHover, invalidate]);
+  }, [gl, layout, slots, snapToSlot, hidden, onOpen, onHover, invalidate, caseStyle]);
 
   useFrame((state, rawDelta) => {
     const s = stateRef.current;
@@ -775,26 +791,49 @@ function DeckCarousel({
       const litT = THREE.MathUtils.clamp(1 - absAlong / (0.55 * layout.spacing), 0, 1);
       drive.lit = litT * litT * (3 - 2 * litT) * litEnter * (1 - s.sink);
 
-      const finalState =
-        !choreographed ||
-        arrival.phase === "complete" ||
-        arrival.phase === "degraded" ||
-        arrivalAnim.complete;
-      const shouldPeek =
-        finalState &&
-        absAlong < 0.12 * layout.spacing &&
-        !s.dragging &&
-        s.squash < 0.35 &&
-        litEnter > 0.98 &&
-        s.sink < 0.05;
-      const peekGoal = shouldPeek ? 1 : 0;
-      drive.out = reducedMotion
-        ? peekGoal
-        : THREE.MathUtils.damp(drive.out, peekGoal, shouldPeek ? 2.2 : 4, dt);
-      if (Math.abs(drive.out - peekGoal) < 0.001) {
-        drive.out = peekGoal;
+      if (caseStyle === "vhs") {
+        const finalState =
+          !choreographed ||
+          arrival.phase === "complete" ||
+          arrival.phase === "degraded" ||
+          arrivalAnim.complete;
+        const shouldPeek =
+          finalState &&
+          absAlong < 0.12 * layout.spacing &&
+          !s.dragging &&
+          s.squash < 0.35 &&
+          litEnter > 0.98 &&
+          s.sink < 0.05;
+        const peekGoal = shouldPeek ? 1 : 0;
+        drive.out = reducedMotion
+          ? peekGoal
+          : THREE.MathUtils.damp(drive.out, peekGoal, shouldPeek ? 2.2 : 4, dt);
+        if (Math.abs(drive.out - peekGoal) < 0.001) {
+          drive.out = peekGoal;
+        } else {
+          peekMoving = true;
+        }
       } else {
-        peekMoving = true;
+        const finalState =
+          !choreographed ||
+          arrival.phase === "complete" ||
+          arrival.phase === "degraded" ||
+          arrivalAnim.complete;
+        const peekGoal = shouldDvdPeek(
+          finalState,
+          preparedSlotsRef.current.has(idx),
+          visible,
+          absAlong,
+          layout.spacing,
+          s.dragging,
+          s.squash,
+          litEnter,
+          s.sink,
+        )
+          ? 1
+          : 0;
+        drive.out = advanceDvdPeek(drive.out, peekGoal, dt, reducedMotion);
+        if (drive.out !== peekGoal) peekMoving = true;
       }
     });
 
@@ -847,7 +886,6 @@ function DeckCarousel({
     <>
       {slots.map((slot, idx) => {
         const proj = projects[slot.project];
-        const jewelCase = proj.jewelCase;
         return (
           <group
             key={idx}
@@ -861,24 +899,7 @@ function DeckCarousel({
                 innerRefs.current[idx] = el;
               }}
             >
-              {jewelCase ? (
-                sourceReadyByProject[slot.project] && (
-                  <Suspense fallback={null}>
-                    <JewelCase
-                      config={jewelCase}
-                      projectLabel={jewelCase.caseLabel}
-                      caseArtwork={sleeveMap.get(jewelCase.caseArtwork) ?? null}
-                      cdArtwork={sleeveMap.get(jewelCase.cdArtwork) ?? null}
-                      drive={getDrive(idx)}
-                      quarter={layout.quarter}
-                      onPrepared={() => {
-                        if (idx === startSlot) handleLeadPrepared();
-                        handleSlotPrepared(idx);
-                      }}
-                    />
-                  </Suspense>
-                )
-              ) : (
+              {caseStyle === "vhs" ? (
                 <>
                   <ClearTape
                     image={coverTextures[slot.project]}
@@ -904,6 +925,24 @@ function DeckCarousel({
                     }}
                   />
                 </>
+              ) : (
+                <DvdCase
+                  image={
+                    (proj.sleeve ? sleeveMap.get(sized(proj.sleeve)) : undefined) ??
+                    (coverTextures[slot.project]?.image as HTMLImageElement | null)
+                  }
+                  title={proj.title}
+                  description={proj.description}
+                  discipline={proj.discipline}
+                  year={proj.year}
+                  drive={getDrive(idx)}
+                  priority={priorities[idx]}
+                  sourceReady={sourceReadyByProject[slot.project] ?? false}
+                  onPrepared={() => {
+                    if (idx === startSlot) handleLeadPrepared();
+                    handleSlotPrepared(idx);
+                  }}
+                />
               )}
             </group>
           </group>

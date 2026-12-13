@@ -51,7 +51,13 @@ export interface DeckLayout {
   centerY: number;
 }
 
-export function measure(w: number, h: number): DeckLayout {
+export function measure(
+  w: number,
+  h: number,
+  longSide: number = CASE.w,
+  shortSide: number = CASE.h,
+  peekDistance: number = PEEK.quarter,
+): DeckLayout {
   const u = Math.min(w / 1728, h / 1117);
   const canvasTop =
     typeof document !== "undefined"
@@ -71,12 +77,12 @@ export function measure(w: number, h: number): DeckLayout {
   const isMobile = w < 700;
   const minTop = topEdge + (isMobile ? 28 : 39 * u);
   const maxBottom = bottomEdge - (isMobile ? 36 : 73 * u);
-  const maxTapeW = Math.max(80, maxBottom - minTop) / ((CASE.w + PEEK.quarter) / TAPE.w);
-  const shownWidthFor = (tw: number) => (CASE.h / TAPE.w) * tw;
-  const shownHeightFor = (tw: number) => (CASE.w / TAPE.w) * tw;
+  const maxTapeW = Math.max(80, maxBottom - minTop) / ((longSide + peekDistance) / TAPE.w);
+  const shownWidthFor = (tw: number) => (shortSide / TAPE.w) * tw;
+  const shownHeightFor = (tw: number) => (longSide / TAPE.w) * tw;
 
   if (isMobile) {
-    const tapeW = Math.min(maxTapeW, (0.72 * w * TAPE.w) / CASE.h);
+    const tapeW = Math.min(maxTapeW, (0.72 * w * TAPE.w) / shortSide);
     const spacing = 1.24 * shownWidthFor(tapeW);
     return {
       tapeW,
@@ -89,7 +95,7 @@ export function measure(w: number, h: number): DeckLayout {
     };
   }
 
-  const tapeW = Math.min(maxTapeW, (0.3 * w * TAPE.w) / CASE.h);
+  const tapeW = Math.min(maxTapeW, (0.3 * w * TAPE.w) / shortSide);
   const spacing = 1.3 * shownWidthFor(tapeW);
   const arcR = 4 * spacing;
   const dropAtNeighbor = arcR * (1 - Math.cos(spacing / arcR));
