@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { DeckStageProps } from "@/components/three/TapeDeck3D";
 import {
+  DVD_CASE_ASSEMBLY_LONG_SIDE,
   DVD_CASE_DIMENSIONS,
   DVD_CASE_PEEK_DISTANCE,
 } from "@/components/three/tape-deck/DvdCase";
-import { advanceDvdPeek, shouldDvdPeek } from "@/lib/dvd-peek";
+import { advanceDvdPeek, dvdPeekOffsets, shouldDvdPeek } from "@/lib/dvd-peek";
 import { markArrivalSlotLoaded } from "@/lib/arrival";
 import {
   ARRIVAL_MOTION_CONFIG,
@@ -33,8 +34,6 @@ import {
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const easeOutCubic = (v: number) => 1 - Math.pow(1 - v, 3);
-const DVD_CASE_PEEK_PERCENT =
-  (DVD_CASE_PEEK_DISTANCE / DVD_CASE_DIMENSIONS.width) * 100;
 
 export default function FlatDeck(props: DeckStageProps) {
   const {
@@ -58,8 +57,10 @@ export default function FlatDeck(props: DeckStageProps) {
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
   const dimRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const dvdCaseRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const dvdDiscRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const dvdPeekOutRef = useRef<number[]>([]);
   const dvdCaseTransformRef = useRef(new WeakMap<HTMLDivElement, number>());
+  const dvdDiscTransformRef = useRef(new WeakMap<HTMLSpanElement, number>());
   const loadedSlotsRef = useRef(new Set<number>());
   const wakeRef = useRef<() => void>(() => {});
 
@@ -95,6 +96,7 @@ export default function FlatDeck(props: DeckStageProps) {
       DVD_CASE_DIMENSIONS.width,
       DVD_CASE_DIMENSIONS.height,
       DVD_CASE_PEEK_DISTANCE,
+      DVD_CASE_ASSEMBLY_LONG_SIDE,
     );
   }, [box, caseStyle]);
 
@@ -415,10 +417,18 @@ export default function FlatDeck(props: DeckStageProps) {
           const settled = advanceDvdPeek(current, goal, dt, reduced);
           dvdPeekOutRef.current[i] = settled;
           const caseBody = dvdCaseRefs.current[i];
-          // Avoid rebuilding identical CSS transforms for idle/neighbor cases.
+          const disc = dvdDiscRefs.current[i];
+          const { caseOffset, discOffset } = dvdPeekOffsets(settled, DVD_CASE_PEEK_DISTANCE);
+          // Translate the complete case down and its nested disc up from one shared progress.
           if (caseBody && dvdCaseTransformRef.current.get(caseBody) !== settled) {
-            caseBody.style.transform = `translate3d(0, ${(settled * DVD_CASE_PEEK_PERCENT).toFixed(3)}%, 0)`;
+            caseBody.style.transform = `translate3d(0, ${(-caseOffset / DVD_CASE_DIMENSIONS.width * 100).toFixed(3)}%, 0)`;
             dvdCaseTransformRef.current.set(caseBody, settled);
+          }
+          if (disc && dvdDiscTransformRef.current.get(disc) !== settled) {
+            const caseHeight = itemRefs.current[i]?.clientHeight ?? 0;
+            const discMovePx = (discOffset / DVD_CASE_DIMENSIONS.width) * caseHeight;
+            disc.style.transform = `translate3d(0, ${(-discMovePx).toFixed(2)}px, 0)`;
+            dvdDiscTransformRef.current.set(disc, settled);
           }
           if (settled !== goal) peekMoving = true;
         }
@@ -653,6 +663,9 @@ export default function FlatDeck(props: DeckStageProps) {
               ) : (
                 <>
                   <span
+                    ref={(el) => {
+                      dvdDiscRefs.current[slotIdx] = el;
+                    }}
                     className="flat-dvd-disc"
                     aria-hidden="true"
                     style={{ backgroundImage: `url("${sized(p.sleeve ?? p.cover.src)}")` }}

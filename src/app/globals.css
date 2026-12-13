@@ -1073,39 +1073,69 @@ html.nw-over .nw-screen {
   height: 100%;
   display: block;
   position: relative;
+  overflow: visible;
 }
 .pj-next-tape:before {
   display: none;
 }
-.pj-next-sleeve {
-  border-radius: 4px;
+.pj-next-tape:after {
+  content: "";
   position: absolute;
-  inset: 0;
-  overflow: hidden;
-  box-shadow: 0 30px 60px #0000008c;
-}
-.pj-next-wear {
-  pointer-events: none;
-  width: 100%;
-  height: 100%;
-  position: absolute;
-  inset: 0;
+  z-index: 3;
+  top: 0;
+  right: -16%;
+  bottom: 0;
+  width: 16%;
+  background: transparent;
 }
 .pj-next-cassette {
-  width: 86%;
-  height: 99%;
-  transition: transform 0.9s cubic-bezier(0.34, 1.5, 0.64, 1);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pj-next-dvd-canvas {
+  /* R3F sets width: 100% inline; expand the render viewport without moving its anchor. */
+  width: 124% !important;
+  height: 100%;
+  position: absolute !important;
+  inset: 0 auto 0 50%;
+  transform: translateX(-50%);
+  overflow: visible !important;
+  pointer-events: none;
+}
+.pj-next-image-source {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.pj-next-dom {
+  width: auto;
+  height: 95%;
+  aspect-ratio: 135/190;
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
+  overflow: visible;
+  transform: translate(-50%, -50%) scale(var(--next-preview-fit, 1));
 }
-.pj-next-tape.is-out .pj-next-cassette {
-  transform: translate(-28%, -50%);
+.pj-next-dom .flat-dvd-disc {
+  top: 18.4%;
+  transition: transform 0.9s cubic-bezier(0.34, 1.5, 0.64, 1);
 }
-.pj-next-sleeve {
-  transition: transform 0.6s var(--ease-out-expo);
+.pj-next-dom.is-out .flat-dvd-disc {
+  transform: translateX(var(--next-disc-shift));
 }
+.pj-next-dom .flat-dvd-case {
+  transform: none;
+  background-color: #17191b;
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+
 @media (max-width: 700px) {
   .pj-next {
     flex-direction: column;

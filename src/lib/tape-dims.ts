@@ -57,6 +57,7 @@ export function measure(
   longSide: number = CASE.w,
   shortSide: number = CASE.h,
   peekDistance: number = PEEK.quarter,
+  assemblyLongSide: number = longSide + peekDistance,
 ): DeckLayout {
   const u = Math.min(w / 1728, h / 1117);
   const canvasTop =
@@ -77,7 +78,7 @@ export function measure(
   const isMobile = w < 700;
   const minTop = topEdge + (isMobile ? 28 : 39 * u);
   const maxBottom = bottomEdge - (isMobile ? 36 : 73 * u);
-  const maxTapeW = Math.max(80, maxBottom - minTop) / ((longSide + peekDistance) / TAPE.w);
+  const maxTapeW = Math.max(80, maxBottom - minTop) / (assemblyLongSide / TAPE.w);
   const shownWidthFor = (tw: number) => (shortSide / TAPE.w) * tw;
   const shownHeightFor = (tw: number) => (longSide / TAPE.w) * tw;
 

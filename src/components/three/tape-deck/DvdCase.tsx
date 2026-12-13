@@ -6,7 +6,12 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { whenIdle } from "@/components/three/SafeLoaders";
 import type { TapeDrive } from "@/components/three/ClearTape";
-import { dvdPeekDistance, easeDvdPeek } from "@/lib/dvd-peek";
+import {
+  dvdAssemblyLongSide,
+  dvdPeekDistance,
+  dvdPeekOffsets,
+  easeDvdPeek,
+} from "@/lib/dvd-peek";
 
 /** Local model dimensions in millimetres. The rail quarter-turns this case. */
 export const DVD_CASE_DIMENSIONS = { width: 190, height: 135, depth: 14 } as const;
@@ -14,6 +19,14 @@ export const DVD_CASE_PEEK_DISTANCE = dvdPeekDistance(DVD_CASE_DIMENSIONS.width)
 const DVD_DISC_RADIUS = 60;
 const DVD_DISC_THICKNESS = 1.2;
 const DVD_DISC_INSET = 2;
+const DVD_DISC_CENTER_X =
+  DVD_CASE_DIMENSIONS.width / 2 - DVD_DISC_RADIUS - DVD_DISC_INSET;
+export const DVD_CASE_ASSEMBLY_LONG_SIDE = dvdAssemblyLongSide(
+  DVD_CASE_DIMENSIONS.width,
+  DVD_DISC_CENTER_X,
+  DVD_DISC_RADIUS,
+  DVD_CASE_PEEK_DISTANCE,
+);
 const DVD_DISC_FACE_Z = DVD_DISC_THICKNESS / 2 + 0.025;
 const discRingGeometries = [
   new THREE.RingGeometry(15.8, 16.2, 48),
@@ -307,6 +320,8 @@ const DvdCase = memo(function DvdCase({
   drive,
   priority = 0,
   sourceReady = true,
+  peekAxis = "home",
+  horizontalPeekDistance = 0,
   onPrepared,
 }: {
   image: HTMLImageElement | null;
@@ -317,6 +332,8 @@ const DvdCase = memo(function DvdCase({
   drive: TapeDrive;
   priority?: number;
   sourceReady?: boolean;
+  peekAxis?: "home" | "right";
+  horizontalPeekDistance?: number;
   onPrepared: () => void;
 }) {
   const gl = useThree((state) => state.gl);
@@ -325,7 +342,13 @@ const DvdCase = memo(function DvdCase({
   const notifiedRef = useRef(false);
   const caseBodyRef = useRef<THREE.Group | null>(null);
   const discRef = useRef<THREE.Group | null>(null);
-  const lastCaseOutRef = useRef(Number.NaN);
+  const lastPoseRef = useRef<{
+    out: number;
+    disc: THREE.Group | null;
+    caseBody: THREE.Group | null;
+    axis: "home" | "right";
+    distance: number;
+  } | null>(null);
   const materials = useMemo(() => {
     if (!textures) return null;
     return {
@@ -400,10 +423,41 @@ const DvdCase = memo(function DvdCase({
 
   useFrame(() => {
     const out = THREE.MathUtils.clamp(drive.out, 0, 1);
-    const eased = easeDvdPeek(out);
-    if (caseBodyRef.current && lastCaseOutRef.current !== out) {
-      caseBodyRef.current.position.x = -DVD_CASE_PEEK_DISTANCE * eased;
-      lastCaseOutRef.current = out;
+    const discGroup = discRef.current;
+    const caseBody = caseBodyRef.current;
+    const lastPose = lastPoseRef.current;
+    if (
+      !lastPose ||
+      lastPose.out !== out ||
+      lastPose.disc !== discGroup ||
+      lastPose.caseBody !== caseBody ||
+      lastPose.axis !== peekAxis ||
+      lastPose.distance !== horizontalPeekDistance
+    ) {
+      if (peekAxis === "right") {
+        // Project-page pose is quarter-turned: local -Y maps to screen-right.
+        // Keep the package fixed and extract only the inner disc.
+        if (caseBody) caseBody.position.set(0, 0, 0);
+        if (discGroup) {
+          discGroup.position.set(
+            0,
+            -horizontalPeekDistance * easeDvdPeek(out),
+            0,
+          );
+        }
+      } else {
+        const { caseOffset, discOffset } = dvdPeekOffsets(out, DVD_CASE_PEEK_DISTANCE);
+        // The quarter-turned carousel maps local +X toward the visible upper edge.
+        if (caseBody) caseBody.position.x = caseOffset;
+        if (discGroup) discGroup.position.x = DVD_DISC_CENTER_X + discOffset;
+      }
+      lastPoseRef.current = {
+        out,
+        disc: discGroup,
+        caseBody,
+        axis: peekAxis,
+        distance: horizontalPeekDistance,
+      };
     }
     if (discRef.current) {
       const discVisible = out > 5e-4;
@@ -426,11 +480,7 @@ const DvdCase = memo(function DvdCase({
       {/* Fixed in the slot, centered inside the case's 14 mm front-to-back envelope. */}
       <group
         ref={discRef}
-        position={[
-          DVD_CASE_DIMENSIONS.width / 2 - DVD_DISC_RADIUS - DVD_DISC_INSET,
-          0,
-          0,
-        ]}
+        position={[peekAxis === "right" ? 0 : DVD_DISC_CENTER_X, 0, 0]}
         visible={false}
       >
         <mesh geometry={discGeometry} material={materials.disc} dispose={null} />

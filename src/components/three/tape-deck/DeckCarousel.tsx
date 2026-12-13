@@ -13,6 +13,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import ClearTape, { type TapeDrive } from "@/components/three/ClearTape";
 import DvdCase, {
+  DVD_CASE_ASSEMBLY_LONG_SIDE,
   DVD_CASE_DIMENSIONS,
   DVD_CASE_PEEK_DISTANCE,
 } from "./DvdCase";
@@ -228,6 +229,7 @@ function DeckCarousel({
       DVD_CASE_DIMENSIONS.width,
       DVD_CASE_DIMENSIONS.height,
       DVD_CASE_PEEK_DISTANCE,
+      DVD_CASE_ASSEMBLY_LONG_SIDE,
     );
   }, [caseStyle, size.width, size.height]);
   const reducedMotion = useMemo(prefersReducedMotion, []);
