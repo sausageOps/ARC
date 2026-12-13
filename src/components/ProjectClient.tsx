@@ -15,43 +15,29 @@ import type {
   WorkProject,
 } from "@/data/content";
 import { useBend } from "@/lib/bend";
+import {
+  dvdNextProjectPeekDistance,
+  dvdNextProjectPeekPercent,
+  dvdProjectPreviewFitScale,
+} from "@/lib/dvd-peek";
 import { can3D } from "@/lib/gpu";
 import { EASE } from "@/lib/physics";
 import { useScreenReady } from "@/lib/screen";
-import { drawWear } from "@/lib/wear";
-
-const SleeveTapeCanvas = dynamic(
-  () => import("@/components/three/SleeveTapeCanvas"),
+const NextDvdCanvas = dynamic(
+  () => import("@/components/three/NextDvdCanvas"),
   { ssr: false },
 );
 
-function NextSleeveWear({ seed }: { seed: string }) {
-  const ref = useRef<HTMLCanvasElement | null>(null);
-  useEffect(() => {
-    const canvas = ref.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    let hash = 0;
-    for (const ch of seed) hash = (31 * hash + ch.charCodeAt(0)) % 0x7fffffff;
-    drawWear(ctx, canvas.width, canvas.height, 4001 + (hash % 100000));
-  }, [seed]);
-
-  return (
-    <canvas
-      ref={ref}
-      className="pj-next-wear"
-      width={762}
-      height={1150}
-      aria-hidden={true}
-    />
-  );
-}
-
-function NextSleeveCover({ src }: { src: string }) {
+function NextSleeveCover({
+  src,
+  onImageReady,
+}: {
+  src: string;
+  onImageReady: (image: HTMLImageElement) => void;
+}) {
   const { done, onDone, fade } = useMediaLoad();
   return (
-    <>
+    <span className="pj-next-image-source" aria-hidden={true}>
       <MediaLoading done={done} />
       <Image
         src={src}
@@ -59,17 +45,24 @@ function NextSleeveCover({ src }: { src: string }) {
         fill
         sizes="30vw"
         className={fade}
-        onLoad={onDone}
+        onLoad={(event) => {
+          onDone();
+          onImageReady(event.currentTarget);
+        }}
         onError={onDone}
         style={{ objectFit: "cover" }}
       />
-    </>
+    </span>
   );
 }
 
 function NextProjectSection({ next }: { next: NextProjectLink }) {
   const [hovered, setHovered] = useState(false);
+  const [sourceImage, setSourceImage] = useState<HTMLImageElement | null>(null);
   const ref = useRef<HTMLElement | null>(null);
+  const previewRef = useRef<HTMLAnchorElement | null>(null);
+  const measureFitRef = useRef<() => void>(() => {});
+  const [previewFit, setPreviewFit] = useState(1);
   const [show3D, setShow3D] = useState(false);
 
   useEffect(() => {
@@ -88,31 +81,99 @@ function NextProjectSection({ next }: { next: NextProjectLink }) {
     return () => io.disconnect();
   }, []);
 
+  useEffect(() => {
+    const preview = previewRef.current;
+    if (!preview) return;
+    const measureFit = () => {
+      const rect = preview.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const page = preview.closest(".pj");
+      const pageMargin = page
+        ? Number.parseFloat(getComputedStyle(page).getPropertyValue("--margin"))
+        : 0;
+      const safeInset = Math.max(24, Number.isFinite(pageMargin) ? pageMargin : 0);
+      const peekDistance = dvdNextProjectPeekDistance(135, 60);
+      const centerX = rect.left + rect.width / 2;
+      const fit = dvdProjectPreviewFitScale(
+        rect.height,
+        window.innerWidth,
+        centerX > 0 && centerX < window.innerWidth ? centerX : window.innerWidth / 2,
+        safeInset,
+        135,
+        60,
+        peekDistance,
+      );
+      setPreviewFit((current) => Math.abs(current - fit) < 0.002 ? current : fit);
+    };
+    measureFitRef.current = measureFit;
+    const observer = new ResizeObserver(measureFit);
+    observer.observe(preview);
+    window.addEventListener("resize", measureFit);
+    measureFit();
+    return () => {
+      measureFitRef.current = () => {};
+      observer.disconnect();
+      window.removeEventListener("resize", measureFit);
+    };
+  }, []);
+
   return (
     <section ref={ref} className="pj-next" aria-label="Next project">
       <p className="pj-next-info">
-        <span className="pj-next-label">[Next tape]</span>
+        <span className="pj-next-label">[Next project]</span>
         {next.title}
       </p>
       <Link
+        ref={previewRef}
         href={`/work/${next.slug}`}
-        className={`pj-next-tape${hovered ? " is-out" : ""}`}
-        data-caption="[Play tape]"
+        className="pj-next-tape"
+        data-caption="[Play DVD]"
         aria-label={`Next: ${next.title}`}
-        onPointerEnter={(e) => {
-          if (e.pointerType === "mouse") setHovered(true);
+        onPointerEnter={(event) => {
+          measureFitRef.current();
+          if (event.pointerType === "mouse") setHovered(true);
         }}
         onPointerLeave={() => setHovered(false)}
-        onFocus={() => setHovered(true)}
+        onFocus={() => {
+          measureFitRef.current();
+          setHovered(true);
+        }}
         onBlur={() => setHovered(false)}
       >
         <span className="pj-next-cassette" aria-hidden={true}>
-          {show3D && <SleeveTapeCanvas out={false} portrait={next.photo} />}
+          {sourceImage && show3D ? (
+            <NextDvdCanvas
+              image={sourceImage}
+              title={next.title}
+              discipline={next.discipline}
+              hovered={hovered}
+              fitScale={previewFit}
+            />
+          ) : sourceImage ? (
+            <span
+              className={`pj-next-dom${hovered ? " is-out" : ""}`}
+              style={{
+                "--next-disc-shift": `${dvdNextProjectPeekPercent(135, 60)}%`,
+                "--next-preview-fit": previewFit,
+              } as React.CSSProperties}
+            >
+              <span
+                className="flat-dvd-disc"
+                style={{ backgroundImage: `url("${sourceImage.src}")` }}
+              >
+                <i />
+              </span>
+              <span
+                className="flat-dvd-case"
+                style={{ backgroundImage: `url("${sourceImage.src}")` }}
+              />
+            </span>
+          ) : null}
         </span>
-        <span className="pj-next-sleeve">
-          <NextSleeveCover src={next.sleeve} />
-          <NextSleeveWear seed={next.slug} />
-        </span>
+        <NextSleeveCover
+          src={next.sleeve}
+          onImageReady={(image) => setSourceImage(image)}
+        />
       </Link>
     </section>
   );

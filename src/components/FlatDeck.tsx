@@ -2,7 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { DeckStageProps } from "@/components/three/TapeDeck3D";
-import { plasticScratchSvgDataUrl } from "@/components/jewel-case/scratch-pattern";
+import {
+  DVD_CASE_ASSEMBLY_LONG_SIDE,
+  DVD_CASE_DIMENSIONS,
+  DVD_CASE_PEEK_DISTANCE,
+} from "@/components/three/tape-deck/DvdCase";
+import { advanceDvdPeek, dvdPeekOffsets, shouldDvdPeek } from "@/lib/dvd-peek";
 import { markArrivalSlotLoaded } from "@/lib/arrival";
 import {
   ARRIVAL_MOTION_CONFIG,
@@ -33,6 +38,7 @@ const easeOutCubic = (v: number) => 1 - Math.pow(1 - v, 3);
 export default function FlatDeck(props: DeckStageProps) {
   const {
     projects,
+    caseStyle = "dvd",
     intro,
     entered = false,
     focusIndex,
@@ -50,23 +56,12 @@ export default function FlatDeck(props: DeckStageProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
   const dimRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  const discRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  const discProgressRef = useRef<number[]>([]);
-  const scratchByProject = useMemo(
-    () => new Map(projects.flatMap((project) => project.jewelCase ? [
-      [
-        project.slug,
-        plasticScratchSvgDataUrl(
-          project.jewelCase.projectId,
-          project.jewelCase.scratchSeed,
-          project.jewelCase.scratchVariation,
-        ),
-      ] as const,
-    ] : [])),
-    [projects],
-  );
+  const dvdCaseRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const dvdDiscRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const dvdPeekOutRef = useRef<number[]>([]);
+  const dvdCaseTransformRef = useRef(new WeakMap<HTMLDivElement, number>());
+  const dvdDiscTransformRef = useRef(new WeakMap<HTMLSpanElement, number>());
   const loadedSlotsRef = useRef(new Set<number>());
-  const loadedImagesRef = useRef(new Map<number, Set<string>>());
   const wakeRef = useRef<() => void>(() => {});
 
   const slots = useMemo(
@@ -92,7 +87,18 @@ export default function FlatDeck(props: DeckStageProps) {
     return () => ro.disconnect();
   }, []);
 
-  const layout = useMemo(() => (box ? measure(box.w, box.h) : null), [box]);
+  const layout = useMemo(() => {
+    if (!box) return null;
+    if (caseStyle === "vhs") return measure(box.w, box.h);
+    return measure(
+      box.w,
+      box.h,
+      DVD_CASE_DIMENSIONS.width,
+      DVD_CASE_DIMENSIONS.height,
+      DVD_CASE_PEEK_DISTANCE,
+      DVD_CASE_ASSEMBLY_LONG_SIDE,
+    );
+  }, [box, caseStyle]);
 
   useEffect(() => {
     if (layout) {
@@ -117,16 +123,7 @@ export default function FlatDeck(props: DeckStageProps) {
   const announcedLead = useRef(false);
   const announcedReady = useRef(false);
   const onImgDone = useCallback(
-    (slotIdx: number, assetKey: string) => {
-      const settledImages = loadedImagesRef.current.get(slotIdx) ?? new Set<string>();
-      settledImages.add(assetKey);
-      loadedImagesRef.current.set(slotIdx, settledImages);
-      const project = projects[slots[slotIdx]];
-      const needsBothArtworkSources = Boolean(
-        project?.jewelCase &&
-        project.jewelCase.caseArtwork !== project.jewelCase.cdArtwork,
-      );
-      if (needsBothArtworkSources && settledImages.size < 2) return;
+    (slotIdx: number) => {
       const loaded = markArrivalSlotLoaded(
         loadedSlotsRef.current,
         slotIdx,
@@ -144,7 +141,7 @@ export default function FlatDeck(props: DeckStageProps) {
       }
       wakeRef.current();
     },
-    [leadSlot, onLeadReady, onReady, projects, slots],
+    [leadSlot, onLeadReady, onReady, slots],
   );
 
   const stateRef = useRef({
@@ -292,11 +289,6 @@ export default function FlatDeck(props: DeckStageProps) {
       }
 
       let peekMoving = false;
-      const finalState =
-        !choreographed ||
-        curPhase === "complete" ||
-        curPhase === "degraded" ||
-        s.arrivalComplete;
       for (let i = 0; i < slots.length; i++) {
         const el = itemRefs.current[i];
         if (!el) continue;
@@ -401,22 +393,44 @@ export default function FlatDeck(props: DeckStageProps) {
         const dim = dimRefs.current[i];
         if (dim) dim.style.opacity = String(((1 - focusAmt) * 0.86).toFixed(3));
 
-        const project = projects[slots[i]];
-        const disc = discRefs.current[i];
-        if (disc && project.jewelCase) {
-          const centered = Math.abs(along) < 0.12 * sp;
-          const shouldPeek =
-            finalState && centered && !s.dragging && s.enter > 0.95 && visible;
-          const goal = shouldPeek ? 1 : 0;
-          const current = discProgressRef.current[i] ?? 0;
-          const next = reduced
-            ? goal
-            : current + (goal - current) * (1 - Math.exp(-dt * (goal ? 2.2 : 4)));
-          const settled = Math.abs(next - goal) < 0.001 ? goal : next;
-          discProgressRef.current[i] = settled;
-          disc.style.opacity = settled.toFixed(3);
-          disc.style.transform = `translate3d(0, ${(settled * 22).toFixed(2)}%, 0)`;
-          if (Math.abs(settled - goal) > 0.001) peekMoving = true;
+        if (caseStyle === "dvd") {
+          const finalState =
+            !choreographed ||
+            curPhase === "complete" ||
+            curPhase === "degraded" ||
+            s.arrivalComplete;
+          const squashEstimate = clamp01(Math.abs(s.vel) / 2600);
+          const goal = shouldDvdPeek(
+            finalState,
+            loadedSlotsRef.current.has(i),
+            visible,
+            Math.abs(along),
+            sp,
+            s.dragging,
+            squashEstimate,
+            enterAmt,
+            0,
+          )
+            ? 1
+            : 0;
+          const current = dvdPeekOutRef.current[i] ?? 0;
+          const settled = advanceDvdPeek(current, goal, dt, reduced);
+          dvdPeekOutRef.current[i] = settled;
+          const caseBody = dvdCaseRefs.current[i];
+          const disc = dvdDiscRefs.current[i];
+          const { caseOffset, discOffset } = dvdPeekOffsets(settled, DVD_CASE_PEEK_DISTANCE);
+          // Translate the complete case down and its nested disc up from one shared progress.
+          if (caseBody && dvdCaseTransformRef.current.get(caseBody) !== settled) {
+            caseBody.style.transform = `translate3d(0, ${(-caseOffset / DVD_CASE_DIMENSIONS.width * 100).toFixed(3)}%, 0)`;
+            dvdCaseTransformRef.current.set(caseBody, settled);
+          }
+          if (disc && dvdDiscTransformRef.current.get(disc) !== settled) {
+            const caseHeight = itemRefs.current[i]?.clientHeight ?? 0;
+            const discMovePx = (discOffset / DVD_CASE_DIMENSIONS.width) * caseHeight;
+            disc.style.transform = `translate3d(0, ${(-discMovePx).toFixed(2)}px, 0)`;
+            dvdDiscTransformRef.current.set(disc, settled);
+          }
+          if (settled !== goal) peekMoving = true;
         }
       }
 
@@ -603,7 +617,7 @@ export default function FlatDeck(props: DeckStageProps) {
       html.classList.remove("tape-over");
       wakeRef.current = () => {};
     };
-  }, [layout, box, projects, slots, initialFocus, leadSlot, arrivalRanks, arrivalMaxRank]);
+  }, [layout, box, projects, slots, initialFocus, leadSlot, arrivalRanks, arrivalMaxRank, caseStyle]);
 
   useEffect(() => {
     const s = stateRef.current;
@@ -624,8 +638,6 @@ export default function FlatDeck(props: DeckStageProps) {
       {layout &&
         slots.map((projIdx, slotIdx) => {
           const p = projects[projIdx];
-          const caseArtwork = p.jewelCase?.caseArtwork ?? p.sleeve ?? p.cover.src;
-          const cdArtwork = p.jewelCase?.cdArtwork ?? caseArtwork;
           return (
             <div
               key={slotIdx}
@@ -639,53 +651,47 @@ export default function FlatDeck(props: DeckStageProps) {
                 visibility: "hidden",
               }}
             >
-              {p.jewelCase ? (
-                <div className="flat-jewel-case" data-project={p.slug}>
-                  <span
-                    ref={(el) => {
-                      discRefs.current[slotIdx] = el;
-                    }}
-                    className="flat-jewel-disc"
-                    aria-hidden="true"
-                  >
-                    <img
-                      className="flat-jewel-disc-art"
-                      src={cdArtwork}
-                      alt=""
-                      aria-hidden={true}
-                      draggable={false}
-                      decoding="async"
-                      onLoad={() => onImgDone(slotIdx, "cd")}
-                      onError={() => onImgDone(slotIdx, "cd")}
-                    />
-                    <i />
-                  </span>
-                  <img
-                    className="flat-jewel-art"
-                    src={caseArtwork}
-                    alt=""
-                    draggable={false}
-                    decoding="async"
-                    onLoad={() => onImgDone(slotIdx, "case")}
-                    onError={() => onImgDone(slotIdx, "case")}
-                  />
-                  <span
-                    className="flat-jewel-scratches"
-                    style={{ backgroundImage: `url("${scratchByProject.get(p.slug)}")` }}
-                    aria-hidden="true"
-                  />
-                  <span className="flat-jewel-lid" aria-hidden="true" />
-                  <span className="flat-jewel-spine" aria-hidden="true" />
-                </div>
-              ) : (
+              {caseStyle === "vhs" ? (
                 <img
                   src={sized(p.sleeve ?? p.cover.src)}
                   alt=""
                   draggable={false}
                   decoding="async"
-                  onLoad={() => onImgDone(slotIdx, "artwork")}
-                  onError={() => onImgDone(slotIdx, "artwork")}
+                  onLoad={() => onImgDone(slotIdx)}
+                  onError={() => onImgDone(slotIdx)}
                 />
+              ) : (
+                <>
+                  <span
+                    ref={(el) => {
+                      dvdDiscRefs.current[slotIdx] = el;
+                    }}
+                    className="flat-dvd-disc"
+                    aria-hidden="true"
+                    style={{ backgroundImage: `url("${sized(p.sleeve ?? p.cover.src)}")` }}
+                  >
+                    <i />
+                  </span>
+                  <div
+                    ref={(el) => {
+                      dvdCaseRefs.current[slotIdx] = el;
+                    }}
+                    className="flat-dvd-case"
+                    aria-hidden="true"
+                  >
+                    <img
+                      className="flat-dvd-cover"
+                      src={sized(p.sleeve ?? p.cover.src)}
+                      alt=""
+                      draggable={false}
+                      decoding="async"
+                      onLoad={() => onImgDone(slotIdx)}
+                      onError={() => onImgDone(slotIdx)}
+                    />
+                    <span className="flat-dvd-spine">{p.title}</span>
+                    <span className="flat-dvd-back" />
+                  </div>
+                </>
               )}
               <span
                 ref={(el) => {

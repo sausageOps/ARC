@@ -7,7 +7,6 @@
  * the first-load choreography while repeat visits keep using the legacy rail.
  */
 import type { FocusPoint } from "@/data/content";
-import type { HomeJewelCaseRenderConfig } from "@/data/home-jewel-cases";
 import type { DeckArrivalPhase } from "@/lib/arrival";
 
 export type { DeckArrivalPhase } from "@/lib/arrival";
@@ -15,18 +14,20 @@ export type { DeckArrivalPhase } from "@/lib/arrival";
 export interface DeckProjectItem {
   slug: string;
   title: string;
+  description?: string;
+  discipline?: string;
   year?: number;
   cover: {
     src: string;
     focus?: FocusPoint | null;
   };
   sleeve?: string;
-  /** Resolved from HOME's single jewel-case configuration; absent for legacy items. */
-  jewelCase?: HomeJewelCaseRenderConfig;
 }
 
 export interface DeckStageProps {
   projects: DeckProjectItem[];
+  /** Development-only object comparison; visitor default is the DVD case. */
+  caseStyle?: "dvd" | "vhs";
   intro: boolean;
   entered?: boolean;
   hidden: boolean;
